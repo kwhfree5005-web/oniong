@@ -1,12 +1,11 @@
 {
   "name": "한 눈에 보는 부산 특수교육",
-  "short_name": "부산특수교육",
-  "description": "부산 구·군 지도 위에 특수교육 관련 기관을 종류별로 보여 주는 입체 지도",
+  "short_name": "부산 특수교육",
+  "description": "부산 구·군 지도 위에 특수교육 관련 기관을 종류별로 보여 주는 안내 지도",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#eaf4f6",
   "theme_color": "#0b6e8a",
   "icons": [
