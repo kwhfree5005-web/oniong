@@ -156,7 +156,17 @@ aside{background:var(--card);border:1px solid var(--line);border-radius:22px;pad
 #near>h2 em{font-style:normal;color:var(--acc)}
 #near>p{margin:0 0 14px;color:var(--mute);font-size:15px}
 .nf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
-.nf form{display:flex;gap:6px;flex:1 1 340px}
+.nf form{display:flex;gap:6px;flex:1 1 340px;position:relative}
+.sug{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:40;list-style:none;margin:0;padding:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18);max-height:min(60vh,430px);overflow:auto}
+.sug li{padding:8px 10px;border-radius:8px;cursor:pointer;line-height:1.35}
+.sug li b{display:block;font-weight:600;font-size:15px}
+.sug li span{font-size:13px;color:var(--mute)}
+.sug li[aria-selected=true],.sug li[data-i]:hover{background:var(--line)}
+.sug li.em{cursor:default;font-size:14px;color:var(--mute)}
+.pk{display:block;width:100%;text-align:left;border:0;border-top:1px dashed var(--line);background:none;padding:9px 4px;cursor:pointer;font:inherit;color:inherit;border-radius:0}
+.pk:hover{background:var(--line)}
+.pk b{display:block;font-weight:600;font-size:15px}
+.pk span{font-size:13px;color:var(--mute)}
 .nf input{flex:1;font-size:16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);min-height:44px}
 .nf button,.rad button,.cats button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 15px;min-height:44px;cursor:pointer;font-size:15px;font-weight:500;white-space:nowrap}
 .nf button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -215,7 +225,7 @@ aside{background:var(--card);border:1px solid var(--line);border-radius:22px;pad
  <h2>우리 동네 <em>학교·기관 찾기</em></h2>
  <p>주소를 입력하거나 지도를 눌러 위치를 고르면, 그곳의 초·중·고 학구와 정한 거리 안의 특수교육 관련 기관을 보여 드립니다.</p>
  <div class="nf">
-  <form id="nfq"><input id="nq" type="search" placeholder="주소 또는 학교명 (예: 연제구 중앙대로 1001)" aria-label="주소 검색" autocomplete="street-address"><button class="go" type="submit">찾기</button></form>
+  <form id="nfq"><input id="nq" type="search" placeholder="주소·건물·아파트·학교 이름 (예: 연제구 중앙대로)" aria-label="주소 검색" autocomplete="street-address"><button class="go" type="submit">찾기</button></form>
   <button id="ngeo" type="button">현재 위치</button>
   <div class="rad" id="nrad" role="group" aria-label="반경"><span>반경</span></div>
  </div>
@@ -470,15 +480,20 @@ function draw(){
  svg.innerHTML=s;
 }
 const sc=id=>Z.SC[id];
-function setPoint(x,y,label){
- const gu=Z.gu.find(g=>pip(g.R,x,y));
+function edist(rs,x,y){let b=1e18;for(const a of rs){for(let i=0,n=a.length,j=n-2;i<n;j=i,i+=2){const x1=a[j],y1=a[j+1],dx=a[i]-x1,dy=a[i+1]-y1,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/l)):0;b=Math.min(b,Math.hypot(x-x1-t*dx,y-y1-t*dy))}}return b*Z.U}
+function nearZ(zs,x,y,max){let best=null,bd=max;for(const z of zs){const d=edist(z.R,x,y);if(d<bd){bd=d;best=z}}return best}
+function setPoint(x,y,label,addr){
+ let gu=Z.gu.find(g=>pip(g.R,x,y));
+ if(!gu&&addr){const m=String(addr).replace(/^부산(광역시)?\s*/,'').match(/^(\S+(구|군))/);if(m)gu=Z.gu.find(g=>g.n===m[1]&&edist(g.R,x,y)<3000)}
+ if(!gu)gu=nearZ(Z.gu,x,y,(Z.M.some(z=>pip(z.R,x,y))||Z.H.some(z=>pip(z.R,x,y)))?3000:300);
  if(!gu){P=null;draw();res.innerHTML='<p class="nmsg">부산 안의 위치를 골라 주세요. (바다나 시 밖을 누르면 학구를 찾을 수 없어요.)</p>';hint.textContent='지도를 눌러 위치를 고르세요';return}
  const p={x,y};
- const e=Z.E.filter(z=>z.c===0&&pip(z.R,x,y)),es=Z.E.filter(z=>z.c===1&&pip(z.R,x,y));
- const m=Z.M.find(z=>pip(z.R,x,y)),h=Z.H.find(z=>pip(z.R,x,y));
+ let e=Z.E.filter(z=>z.c===0&&pip(z.R,x,y)),es=Z.E.filter(z=>z.c===1&&pip(z.R,x,y)),eNear=false;
+ if(!e.length&&!es.length){const z=nearZ(Z.E.filter(z=>z.c===0),x,y,800);if(z){e=[z];eNear=true}}
+ const m=Z.M.find(z=>pip(z.R,x,y))||nearZ(Z.M,x,y,800),h=Z.H.find(z=>pip(z.R,x,y))||nearZ(Z.H,x,y,800);
  const ids=zs=>[...new Set(zs.flatMap(z=>z.s))].map(sc).filter(Boolean).map(s=>({...s,d:dist(p,s)})).sort((a,b)=>a.d-b.d);
  const eS=ids(e),esS=ids(es).filter(s=>!eS.some(t=>t.n===s.n));
- P={x,y,label,gu:gu.n,A:{e,es,m,h,eS,esS,mS:m?ids([m]):[],hS:h?ids([h]):[]}};
+ P={x,y,label,gu:gu.n,A:{e,es,eNear,m,h,eS,esS,mS:m?ids([m]):[],hS:h?ids([h]):[]}};
  shown=60;compute();hint.textContent=label;
 }
 function compute(){
@@ -503,12 +518,12 @@ function wide(list,title,sub,n=3){
 }
 function renderRes(){
  const A=P.A;
- const eTitle=A.e.map(z=>z.n).join(', ')||'';
+ const eTitle=A.e.map(z=>z.n).join(', ')||A.es.map(z=>z.n).join(', ')||'';
  let h=`<div><h3>${esc(P.label)}<small>${esc(P.gu)}</small></h3></div>`;
  const ctr=SEC.core.I.find(o=>o.v[0]==='특수교육지원센터'&&o.v[2].split('·')[0].includes(P.gu));
  if(ctr)h+=`<div class="zb ctr"><h4>관할 특수교육지원센터</h4><div class="sr"><span><b>${esc(ctr.nm)}</b></span><span class="ds">☎ ${esc(ctr.v[4])}</span><span class="sub">${esc(ctr.a)} · 학교 배치·상담 문의</span></div></div>`;
  const eAll=[...A.eS,...A.esS.map(s=>({...s,shared:1}))];
- h+=`<div class="zb"><h4>초등학교 <small>${esc(eTitle||'통학구역 없음')}${A.es.length?' · 공동통학구역 포함':''}</small></h4>${eAll.length?eAll.map(s=>srow(s,'ele',s.shared?'<span class="bd sh">공동통학구역</span>':'')).join(''):'<p class="nn">이 위치는 초등학교 통학구역 자료에 없습니다.</p>'}<p class="nn">초등학교는 주소마다 정해진 통학구역 1곳으로 배정됩니다(공동통학구역은 2~3곳). 중학교처럼 여러 학교가 묶인 학교군이 아니어서 보통 한 곳만 나옵니다.</p>${(()=>{const own=new Set(eAll.map(s=>s.n));const nb=Object.values(Z.SC).filter(s=>s.t==='초'&&!own.has(s.n)).map(s=>({...s,d:dist(P,s)})).sort((a,b)=>a.d-b.d).slice(0,5);return nb.length?`<details><summary>가까운 다른 초등학교 ${nb.length}곳 보기 (통학구역 밖)</summary>${nb.map(s=>srow(s,'ele')).join('')}</details>`:''})()}</div>`;
+ h+=`<div class="zb"><h4>초등학교 <small>${esc(eTitle||'통학구역 없음')}${A.es.length?' · 공동통학구역 포함':''}</small></h4>${eAll.length?eAll.map(s=>srow(s,'ele',s.shared?'<span class="bd sh">공동통학구역</span>':'')).join(''):'<p class="nn">이 위치는 초등학교 통학구역 자료에 없습니다.</p>'}${A.eNear?'<p class="nn"><b>이 위치는 학구도 자료의 경계선 사이에 있어 가장 가까운 통학구역으로 보여 드립니다.</b> 정확한 배정 학교는 관할 교육지원청에 확인해 주세요.</p>':''}<p class="nn">초등학교는 주소마다 정해진 통학구역 1곳으로 배정됩니다(공동통학구역은 2~3곳). 중학교처럼 여러 학교가 묶인 학교군이 아니어서 보통 한 곳만 나옵니다.</p>${(()=>{const own=new Set(eAll.map(s=>s.n));const nb=Object.values(Z.SC).filter(s=>s.t==='초'&&!own.has(s.n)).map(s=>({...s,d:dist(P,s)})).sort((a,b)=>a.d-b.d).slice(0,5);return nb.length?`<details><summary>가까운 다른 초등학교 ${nb.length}곳 보기 (통학구역 밖)</summary>${nb.map(s=>srow(s,'ele')).join('')}</details>`:''})()}</div>`;
  h+=block('중학교',A.m?.n,A.mS,'mid');
  h+=block('고등학교',A.h?.n,A.hS,'high','고등학군은 일반고 배정 기준입니다.');
  const pos=t=>items.find(x=>x.k===t.k&&x.i===t.i);
@@ -531,6 +546,7 @@ function hl(id,scroll){svg.querySelectorAll('.nd.hi').forEach(e=>e.classList.rem
  const d=svg.querySelector(`.nd[data-id="${id}"]`);if(d){d.classList.add('hi');d.parentNode.appendChild(d)}
  const li=res.querySelector(`.il li[data-id="${id}"]`);if(li){li.classList.add('hi');if(scroll)li.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 res.addEventListener('click',ev=>{
+ const pk=ev.target.closest('.pk');if(pk){pick(lastC[+pk.dataset.i]);return}
  const c=ev.target.closest('#ncats button');if(c){const k=c.dataset.k;on.has(k)?on.delete(k):on.add(k);shown=60;draw();renderRes();return}
  if(ev.target.closest('#nmore')){shown+=60;renderRes();return}
  const li=ev.target.closest('.il li');if(li)hl(li.dataset.id,false);
@@ -543,16 +559,39 @@ function kakao(){
  return kakaoP;
 }
 const kq=(fn,q)=>new Promise(r=>{try{fn(q,(d,st)=>r(st==='OK'?d:[]))}catch(e){r([])}});
+const kq2=(fn,q,o)=>new Promise(r=>{try{fn(q,(d,st)=>r(st==='OK'?d:[]),o)}catch(e){r([])}});
+const isAddr=q=>/(대로|로|길)\s*\d|\d\s*번길|(동|읍|면|리)\s*\d/.test(q);
+const nzs=s=>String(s||'').replace(/\s+/g,'');
+const CQ=new Map();let lastC=[];
+async function cands(q){
+ if(CQ.has(q))return CQ.get(q);
+ const out=[],seen=new Set(),add=c=>{const key=nzs(c.t)+'|'+nzs(c.s);if(!seen.has(key)){seen.add(key);out.push(c)}};
+ const t=nzs(q),loc=[];
+ if(t.length>=2){
+  Object.values(Z.SC).forEach(s=>{if(nzs(s.n).includes(t))loc.push({t:s.n,s:'부산 '+s.a,x:s.x,y:s.y,kind:'l'})});
+  items.forEach(i=>{if(!/^(ele|mid|high)$/.test(i.k)&&nzs(i.o.nm).includes(t))loc.push({t:i.o.nm,s:i.o.a,x:i.x,y:i.y,kind:'l'})});
+ }
+ let A=[],PL=[];const k=await kakao();
+ if(k){
+  const g=new k.maps.services.Geocoder(),pl=new k.maps.services.Places();
+  [A,PL]=await Promise.all([kq2(g.addressSearch.bind(g),q,{size:10}),kq2(pl.keywordSearch.bind(pl),/부산/.test(q)?q:'부산 '+q,{size:15})]);
+  A=A.filter(r=>/^부산/.test(r.address_name)).map(r=>{const ra=r.road_address,bn=ra?.building_name;return{t:(ra?.address_name||r.address_name)+(bn?' ('+bn+')':''),s:ra&&ra.address_name!==r.address_name?'지번 '+r.address_name:'주소',lat:+r.y,lon:+r.x,kind:'a'}});
+  PL=PL.filter(r=>/^부산/.test(r.address_name)).map(r=>({t:r.place_name,s:(r.road_address_name||r.address_name)+(r.category_name?' · '+r.category_name.split(' > ').pop():''),lat:+r.y,lon:+r.x,kind:'p'}));
+ }
+ const lc=loc.slice(0,k?6:15);
+ (isAddr(q)?[A,lc,PL]:[lc,PL,A]).forEach(L=>L.forEach(add));
+ const R=out.slice(0,15);if(k||!window.KAKAO_KEY)CQ.set(q,R);return R;
+}
+function pick(c){
+ sHide();sN++;nq.value=c.t;
+ const ad=/^부산/.test(c.t)?c.t:c.s;if(c.lat!=null){const [x,y]=ll(c.lat,c.lon);setPoint(x,y,c.t,ad)}else setPoint(c.x,c.y,c.t,ad);
+}
 async function search(q){
  await load();if(!Z)return;
  res.innerHTML='<p class="nmsg">찾는 중…</p>';
- const k=await kakao();
- if(k){
-  const g=new k.maps.services.Geocoder(),pl=new k.maps.services.Places();
-  let r=(await kq(g.addressSearch.bind(g),q)).filter(x=>/부산/.test(x.address_name));
-  if(!r.length)r=(await kq(pl.keywordSearch.bind(pl),'부산 '+q)).filter(x=>/부산/.test(x.address_name));
-  if(r.length){const [x,y]=ll(+r[0].y,+r[0].x);setPoint(x,y,r[0].place_name||r[0].address_name);return}
- }
+ const L=await cands(q),a=L.filter(c=>c.kind==='a');
+ if(L.length===1||(isAddr(q)&&a.length===1)){pick(L.length===1?L[0]:a[0]);return}
+ if(L.length>1){lastC=L;res.innerHTML=`<div class="zb"><h4>'${esc(q)}' 검색 결과 ${L.length}곳 <small>찾는 곳을 골라 주세요</small></h4>${L.map((c,i)=>`<button type="button" class="pk" data-i="${i}"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></button>`).join('')}</div>`;return}
  const t=q.replace(/\s+/g,'');
  const SCs=Object.values(Z.SC),nz=a=>a.replace(/\s+/g,'').replace(/^부산(광역시)?/,'');
  const hit=SCs.find(s=>s.n.replace(/\s/g,'').includes(t)||t===s.n.replace(/(등학교|학교)$/,''))||items.find(i=>i.o.nm.replace(/\s/g,'').includes(t));
@@ -579,7 +618,20 @@ async function search(q){
  if(gu){ap(gu.x,gu.y,gu.n);return}
  res.innerHTML=`<p class="nmsg">'${esc(q)}'을(를) 찾지 못했습니다. ${window.KAKAO_KEY?'주소를 다시 확인하거나':'학교 이름으로 검색하거나'} 지도에서 위치를 눌러 주세요.</p>`;
 }
-$('nfq').addEventListener('submit',ev=>{ev.preventDefault();const q=$('nq').value.trim();if(q)search(q)});
+const nq=$('nq'),sug=document.createElement('ul');
+sug.className='sug';sug.id='nsug';sug.setAttribute('role','listbox');sug.setAttribute('aria-label','검색 결과');sug.hidden=true;$('nfq').appendChild(sug);
+nq.setAttribute('role','combobox');nq.setAttribute('aria-autocomplete','list');nq.setAttribute('aria-controls','nsug');nq.setAttribute('aria-expanded','false');nq.autocomplete='off';
+let sL=[],sI=-1,sT=0,sN=0;
+function sShow(L,q){sL=L;sI=-1;sug.innerHTML=L.length?L.map((c,i)=>`<li role="option" id="ns${i}" data-i="${i}" aria-selected="false"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></li>`).join(''):`<li class="em">'${esc(q)}' 목록에 없습니다. 찾기를 누르면 근처 위치로 찾아 봅니다.</li>`;sug.hidden=false;nq.setAttribute('aria-expanded','true')}
+function sHide(){sug.hidden=true;sI=-1;nq.setAttribute('aria-expanded','false');nq.removeAttribute('aria-activedescendant')}
+function sMark(){[...sug.children].forEach((li,i)=>li.setAttribute('aria-selected',i===sI));if(sI>=0){sug.children[sI].scrollIntoView({block:'nearest'});nq.setAttribute('aria-activedescendant','ns'+sI)}}
+nq.addEventListener('input',()=>{clearTimeout(sT);const q=nq.value.trim();if(q.length<2){sN++;sHide();return}sT=setTimeout(async()=>{const n=++sN;await load();if(!Z)return;const L=await cands(q);if(n===sN&&nq.value.trim()===q&&document.activeElement===nq)sShow(L,q)},250)});
+nq.addEventListener('keydown',ev=>{if(sug.hidden||!sL.length)return;if(ev.key==='ArrowDown'){ev.preventDefault();sI=(sI+1)%sL.length;sMark()}else if(ev.key==='ArrowUp'){ev.preventDefault();sI=sI<=0?sL.length-1:sI-1;sMark()}else if(ev.key==='Escape'){sHide()}else if(ev.key==='Enter'&&sI>=0){ev.preventDefault();pick(sL[sI])}});
+nq.addEventListener('focus',()=>{if(sL.length&&nq.value.trim().length>=2&&P?.label!==nq.value)sShow(sL,nq.value.trim())});
+nq.addEventListener('blur',()=>setTimeout(sHide,150));
+sug.addEventListener('mousedown',ev=>ev.preventDefault());
+sug.addEventListener('click',ev=>{const li=ev.target.closest('li[data-i]');if(li)pick(sL[+li.dataset.i])});
+$('nfq').addEventListener('submit',ev=>{ev.preventDefault();clearTimeout(sT);sN++;sHide();const q=nq.value.trim();if(q)search(q)});
 $('ngeo').addEventListener('click',async()=>{
  await load();if(!Z)return;
  if(!navigator.geolocation){res.innerHTML='<p class="nmsg">이 브라우저에서는 현재 위치를 쓸 수 없습니다.</p>';return}
