@@ -554,8 +554,29 @@ async function search(q){
   if(r.length){const [x,y]=ll(+r[0].y,+r[0].x);setPoint(x,y,r[0].place_name||r[0].address_name);return}
  }
  const t=q.replace(/\s+/g,'');
- const hit=Object.values(Z.SC).find(s=>s.n.replace(/\s/g,'').includes(t)||t.includes(s.n.replace(/(등학교|학교)$/,'')))||items.find(i=>i.o.nm.replace(/\s/g,'').includes(t))||Object.values(Z.SC).find(s=>s.a.replace(/\s/g,'').includes(t));
- if(hit){const n=hit.n||hit.o.nm;setPoint(hit.x,hit.y,n);return}
+ const SCs=Object.values(Z.SC),nz=a=>a.replace(/\s+/g,'').replace(/^부산(광역시)?/,'');
+ const hit=SCs.find(s=>s.n.replace(/\s/g,'').includes(t)||t===s.n.replace(/(등학교|학교)$/,''))||items.find(i=>i.o.nm.replace(/\s/g,'').includes(t));
+ if(hit){setPoint(hit.x,hit.y,hit.n||hit.o.nm);return}
+ const qa=q.trim().replace(/^부산(광역시|시)?(?=\s)/,'').trim(),gu=Z.gu.filter(g=>new RegExp('(^|\\s)'+g.n+'(?![가-힣])').test(qa)).sort((x,y)=>y.n.length-x.n.length)[0];
+ const pool=[...SCs.map(s=>({x:s.x,y:s.y,a:s.a,n:s.n,j:s.j,e:s.e})),...items.filter(i=>!/^(ele|mid|high)$/.test(i.k)).map(i=>({x:i.x,y:i.y,a:i.o.a,n:i.o.nm}))].filter(c=>!gu||new RegExp('(^|\\s)'+gu.n+'\\s').test(c.a));
+ const ap=(x,y,label)=>{setPoint(x,y,label);res.insertAdjacentHTML('afterbegin','<p class="nn" style="margin:0">입력한 주소 근처의 학교·기관 위치로 대략 찾았습니다. 정확한 위치는 지도에서 직접 눌러 주세요.</p>')};
+ const rm=qa.match(/([가-힣0-9]+?(?:대로|로|길))\s*(\d+)?/);
+ if(rm){
+  const road=rm[1],num=+rm[2]||0,base=road.replace(/\d+번?(가)?길$/,'');
+  const exact=pool.filter(c=>new RegExp(road.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*\\d').test(c.a)),loose=pool.filter(c=>c.a.includes(base));
+  const cand=exact.length?exact:loose;
+  if(cand.length){
+   const no=c=>{const m=c.a.match(/(?:로|길)\s*(\d+)/);return m?+m[1]:0};
+   const best=num&&exact.length?cand.reduce((a,b)=>Math.abs(no(a)-num)<=Math.abs(no(b)-num)?a:b):null;
+   if(best){ap(best.x,best.y,qa);return}
+   const cx=cand.reduce((a,c)=>a+c.x,0)/cand.length,cy=cand.reduce((a,c)=>a+c.y,0)/cand.length;ap(cx,cy,qa);return}
+ }
+ const dm=qa.match(/([가-힣]+?)(\d*)(동|읍|면)(?![가-힣])/);
+ if(dm){
+  const dn=dm[1]+(dm[3]==='동'?'동':dm[3]),c=SCs.filter(s=>(dm[3]==='동'?s.j:s.e)===dn&&(!gu||new RegExp('(^|\\s)'+gu.n+'\\s').test(s.a)));
+  if(c.length){ap(c.reduce((a,s)=>a+s.x,0)/c.length,c.reduce((a,s)=>a+s.y,0)/c.length,qa);return}
+ }
+ if(gu){ap(gu.x,gu.y,gu.n);return}
  res.innerHTML=`<p class="nmsg">'${esc(q)}'을(를) 찾지 못했습니다. ${window.KAKAO_KEY?'주소를 다시 확인하거나':'학교 이름으로 검색하거나'} 지도에서 위치를 눌러 주세요.</p>`;
 }
 $('nfq').addEventListener('submit',ev=>{ev.preventDefault();const q=$('nq').value.trim();if(q)search(q)});
@@ -565,7 +586,7 @@ $('ngeo').addEventListener('click',async()=>{
  res.innerHTML='<p class="nmsg">현재 위치를 확인하는 중…</p>';
  navigator.geolocation.getCurrentPosition(p=>{const [x,y]=ll(p.coords.latitude,p.coords.longitude);setPoint(x,y,'현재 위치')},()=>{res.innerHTML='<p class="nmsg">현재 위치를 가져오지 못했습니다. 위치 권한을 허용하거나 주소를 입력해 주세요.</p>'},{enableHighAccuracy:true,timeout:10000});
 });
-if(!window.KAKAO_KEY)$('nq').placeholder='학교 이름 (예: 연산초) 또는 지도에서 위치 선택';
+
 const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();load()}},{rootMargin:'400px'});io.observe($('near'));
 }
 </script>
