@@ -175,10 +175,12 @@ aside{background:var(--card);border:1px solid var(--line);border-radius:22px;pad
 .rad button[aria-pressed=true],.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ng{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.ng{grid-template-columns:minmax(0,1fr)}.nm{position:relative;top:0}}
-.nm{position:sticky;top:76px;background:var(--sea);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.nm{position:sticky;top:76px;background:radial-gradient(120% 90% at 55% 40%,var(--sea),var(--bg));border:1px solid var(--line);border-radius:22px;overflow:hidden}
 #nmap{display:block;width:100%;height:auto;aspect-ratio:1/1;cursor:crosshair;touch-action:manipulation}
-#nmap .gp{fill:var(--land);stroke:light-dark(#9fb6be,#3d6573);stroke-width:1;vector-effect:non-scaling-stroke}
-#nmap .gl{font:600 13px "IBM Plex Sans KR",sans-serif;fill:var(--mute);text-anchor:middle;paint-order:stroke;stroke:var(--land);stroke-width:3px;pointer-events:none}
+#nmap .gw{fill:var(--wall);stroke:var(--wall);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#nmap .gf{fill:var(--land);stroke:var(--land);stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#nmap .gp{fill:none;stroke:light-dark(#8aa5ae,#3d6573);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+#nmap .gl{font:600 16px "IBM Plex Sans KR",sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--land);stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 #nmap .ze{fill:color-mix(in srgb,var(--acc) 16%,transparent);stroke:var(--acc);stroke-width:2;vector-effect:non-scaling-stroke}
 #nmap .zs{fill:color-mix(in srgb,var(--acc) 7%,transparent);stroke:var(--acc);stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
 #nmap .zm{fill:none;stroke:var(--acc2);stroke-width:2.2;stroke-dasharray:9 6;vector-effect:non-scaling-stroke}
@@ -452,9 +454,17 @@ async function load(){
   if(!p&&c)p=ll(c[0],c[1]);
   if(p)items.push({k:s.k,o,i,x:p[0],y:p[1]});else missing[s.k]=(missing[s.k]||0)+1;
  }));
- let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;Z.gu.forEach(g=>g.R.forEach(a=>{for(let i=0;i<a.length;i+=2){if(a[i+1]>1300)continue;x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1])}}));
- const w=Math.max(x1-x0,y1-y0)*1.04;VB0=[(x0+x1-w)/2,(y0+y1-w)/2,w,w];
- Z.gu.forEach(g=>g.d=pd(g.R));
+ // 화면 표시용 경계: 아주 작은 섬·조각은 빼고(위치 판정에는 원본 g.R 사용), 전체 보기는 선을 단순화
+ const area=a=>{let s=0;for(let i=0,n=a.length,j=n-2;i<n;j=i,i+=2)s+=a[j]*a[i+1]-a[i]*a[j+1];return Math.abs(s/2)};
+ const simp=(a,t)=>{const n=a.length/2;if(n<4)return a;const keep=new Uint8Array(n);keep[0]=keep[n-1]=1;const st=[[0,n-1]];
+  while(st.length){const[i0,i1]=st.pop();const ax=a[2*i0],ay=a[2*i0+1],dx=a[2*i1]-ax,dy=a[2*i1+1]-ay,L=Math.hypot(dx,dy)||1;let md=0,mi=-1;
+   for(let i=i0+1;i<i1;i++){const d=Math.abs((a[2*i]-ax)*dy-(a[2*i+1]-ay)*dx)/L;if(d>md){md=d;mi=i}}
+   if(md>t){keep[mi]=1;st.push([i0,mi],[mi,i1])}}
+  const o=[];for(let i=0;i<n;i++)if(keep[i])o.push(a[2*i],a[2*i+1]);return o.length>=6?o:a};
+ Z.gu.forEach(g=>{const big=g.R.filter(a=>area(a)>=1500);g.dz=pd(big.length?big:g.R);
+  const ov=g.R.filter(a=>area(a)>=12000);g.d=pd((ov.length?ov:g.R).map(a=>simp(a,9)))});
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;Z.gu.forEach(g=>g.R.forEach(a=>{if(area(a)<12000)return;for(let i=0;i<a.length;i+=2){x0=Math.min(x0,a[i]);x1=Math.max(x1,a[i]);y0=Math.min(y0,a[i+1]);y1=Math.max(y1,a[i+1])}}));
+ const w=Math.max(x1-x0,y1-y0)*1.06;VB0=[(x0+x1-w)/2,(y0+y1-w)/2,w,w];
  hint.textContent='지도를 눌러 위치를 고르세요';
  draw();
 }
@@ -462,12 +472,17 @@ function view(){
  if(!P)return VB0;
  const h=Math.max(R*1.35,900)/Z.U;return[P.x-h,P.y-h,2*h,2*h];
 }
+const NOFF={'서구':[-2,2],'중구':[24,-6]};
 function draw(){
  if(!Z)return;
  const vb=view(),k=vb[2]/600;
  svg.setAttribute('viewBox',vb.map(v=>v.toFixed(1)).join(' '));
- let s=`<g>${Z.gu.map(g=>`<path class="gp" d="${g.d}"/>`).join('')}</g>`;
- if(!P){s+=Z.gu.map(g=>`<text class="gl" x="${g.x}" y="${g.y}" style="font-size:${(13*k).toFixed(1)}px;stroke-width:${(3*k).toFixed(1)}px">${esc(g.n)}</text>`).join('');svg.innerHTML=s;return}
+ // 위 지도와 같은 입체 느낌: 아래로 겹친 벽 + 그림자, 그 위에 땅
+ const geo=Z.gu.map(g=>P?g.dz:g.d),all=geo.join('');
+ let s=`<defs><filter id="nsh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="${(5*k).toFixed(1)}" stdDeviation="${(5*k).toFixed(1)}" flood-color="#06303f" flood-opacity=".28"/></filter></defs>`;
+ s+=`<g filter="url(#nsh)">${(P?[1,2,3]:[1,2,3,4,5,6]).map(i=>`<path class="gw" transform="translate(0,${(i*1.6*k).toFixed(1)})" d="${all}"/>`).join('')}</g>`;
+ s+=`<path class="gf" d="${all}"/><g>${geo.map(d=>`<path class="gp" d="${d}"/>`).join('')}</g>`;
+ if(!P){s+=Z.gu.map(g=>{const o=NOFF[g.n]||[0,0];return `<text class="gl" x="${+g.x+o[0]*k}" y="${+g.y+o[1]*k}" style="font-size:${(16*k).toFixed(1)}px;stroke-width:${(4*k).toFixed(1)}px">${esc(g.n)}</text>`}).join('');svg.innerHTML=s;return}
  const A=P.A;
  if(A.m)s+=`<path class="zm" d="${pd(A.m.R)}"/>`;
  A.es.forEach(z=>s+=`<path class="zs" d="${pd(z.R)}"/>`);
