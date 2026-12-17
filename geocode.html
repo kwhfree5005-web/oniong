@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>기관 좌표 만들기 (관리자용)</title>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eaf4f6,#0a1b24);--ink:light-dark(#10232c,#e6f1f4);--mute:light-dark(#4d636c,#9db4bc);--card:light-dark(#fff,#11262f);--line:light-dark(#d5e3e7,#20404d);--acc:#ff5b45}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Malgun Gothic",sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 20px}
+h1{font-size:28px;margin:0 0 6px}
+p{color:var(--mute)}
+button{font:inherit;border:0;border-radius:999px;padding:10px 20px;min-height:44px;background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.bar{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:18px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#st{font-weight:600}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:16px}
+ul{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--mute)}
+code{background:var(--card);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>기관 좌표 만들기</h1>
+<p>관리자용 페이지입니다. 사이트의 어린이집·치료지원 기관 등 학교가 아닌 기관들의 주소를 카카오 주소 검색으로 위치(위도·경도)로 바꿔 <code>coords.json</code> 파일을 만듭니다. 기관 목록을 바꿀 때마다 한 번씩 다시 실행하면 됩니다.</p>
+<div class="box" id="keybox"></div>
+<p style="margin-top:18px"><button id="go" disabled>좌표 만들기 시작</button></p>
+<div class="bar"><i id="pg"></i></div>
+<div id="st">준비 중…</div>
+<div class="box" id="out" hidden></div>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let K=null,todo=[];
+const key=window.KAKAO_KEY;
+$('keybox').innerHTML=key?'카카오 키가 config.js에 들어 있습니다. ✓':'<b>config.js에 카카오 키가 없습니다.</b> 먼저 config.js의 <code>window.KAKAO_KEY = \'\'</code> 따옴표 안에 카카오 JavaScript 키를 넣어 주세요.';
+function loadKakao(){return new Promise((r,j)=>{const s=document.createElement('script');s.src='https://dapi.kakao.com/v2/maps/sdk.js?appkey='+encodeURIComponent(key)+'&libraries=services&autoload=false';s.onload=()=>kakao.maps.load(()=>r(kakao));s.onerror=()=>j(new Error('카카오 SDK를 불러오지 못했습니다. 키와 등록한 도메인을 확인해 주세요.'));document.head.appendChild(s)})}
+const q=(fn,arg)=>new Promise(r=>{try{fn(arg,(d,st)=>r(st==='OK'?d:[]))}catch(e){r([])}});
+const clean=a=>a.replace(/\([^)]*\)/g,' ').split(',')[0].replace(/\s+/g,' ').trim();
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{
+ try{
+  const html=await (await fetch('index.html',{cache:'no-store'})).text();
+  const D=JSON.parse(new DOMParser().parseFromString(html,'text/html').getElementById('data').textContent);
+  const Z=await (await fetch('zones.json',{cache:'no-store'})).json();
+  D.S.forEach(s=>s.I.forEach((o,i)=>{if(!Z.pos[s.k]?.[i])todo.push({k:s.k,t:s.t,o})}));
+  $('st').textContent=`좌표가 필요한 기관 ${todo.length}곳`;
+  if(key){K=await loadKakao();$('go').disabled=false}
+ }catch(e){$('st').textContent='오류: '+e.message}
+})();
+$('go').onclick=async()=>{
+ $('go').disabled=true;
+ const g=new K.maps.services.Geocoder(),pl=new K.maps.services.Places(),out={},fail=[],approx=[];
+ for(let n=0;n<todo.length;n++){
+  const {k,t,o}=todo[n],a=clean(o.a);
+  let r=(await q(g.addressSearch.bind(g),a)).filter(x=>/부산/.test(x.address_name)),how='a';
+  if(r.length&&!r[0].road_address&&!/\d/.test(a.split(' ').pop()))how='r';
+  if(!r.length){r=(await q(pl.keywordSearch.bind(pl),'부산 '+o.nm)).filter(x=>/부산/.test(x.address_name));how='k'}
+  if(!r.length){r=(await q(pl.keywordSearch.bind(pl),a)).filter(x=>/부산/.test(x.address_name));how='k'}
+  if(r.length){out[k+'|'+o.nm+'|'+o.a]=[+(+r[0].y).toFixed(6),+(+r[0].x).toFixed(6),how];if(how!=='a')approx.push([t,o.nm,o.a,how==='k'?'이름 검색':'도로 단위'])}
+  else fail.push([t,o.nm,o.a]);
+  $('pg').style.width=((n+1)/todo.length*100).toFixed(1)+'%';$('st').textContent=`${n+1} / ${todo.length} 처리 중…`;
+  await sleep(40);
+ }
+ const ok=Object.keys(out).length;
+ $('st').textContent=`완료: ${ok}곳 좌표 확인, ${fail.length}곳 실패`;
+ const blob=new Blob([JSON.stringify(out)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ $('out').hidden=false;
+ $('out').innerHTML=`<p style="margin:0 0 10px;color:var(--ink)"><b>coords.json</b>을 내려받아 GitHub 저장소에 다른 파일과 같은 곳에 올려 주세요.</p><a href="${url}" download="coords.json"><button type="button">coords.json 내려받기</button></a>`+
+  (fail.length?`<p style="margin-top:14px"><b>찾지 못한 기관 ${fail.length}곳</b> (반경 검색에서 빠집니다. 주소를 고친 뒤 다시 실행해 보세요)</p><ul>${fail.map(f=>`<li>[${esc(f[0])}] ${esc(f[1])} — ${esc(f[2])}</li>`).join('')}</ul>`:'')+
+  (approx.length?`<details style="margin-top:12px"><summary>대략적인 위치로 찾은 기관 ${approx.length}곳 (확인 권장)</summary><ul>${approx.map(f=>`<li>[${esc(f[0])}] ${esc(f[1])} — ${esc(f[2])} (${f[3]})</li>`).join('')}</ul></details>`:'');
+};
+}
+</script>
+</body>
+</html>
