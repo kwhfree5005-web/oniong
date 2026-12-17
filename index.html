@@ -508,7 +508,7 @@ function renderRes(){
  const ctr=SEC.core.I.find(o=>o.v[0]==='특수교육지원센터'&&o.v[2].split('·')[0].includes(P.gu));
  if(ctr)h+=`<div class="zb ctr"><h4>관할 특수교육지원센터</h4><div class="sr"><span><b>${esc(ctr.nm)}</b></span><span class="ds">☎ ${esc(ctr.v[4])}</span><span class="sub">${esc(ctr.a)} · 학교 배치·상담 문의</span></div></div>`;
  const eAll=[...A.eS,...A.esS.map(s=>({...s,shared:1}))];
- h+=`<div class="zb"><h4>초등학교 <small>${esc(eTitle||'통학구역 없음')}${A.es.length?' · 공동통학구역 포함':''}</small></h4>${eAll.length?eAll.map(s=>srow(s,'ele',s.shared?'<span class="bd sh">공동통학구역</span>':'')).join(''):'<p class="nn">이 위치는 초등학교 통학구역 자료에 없습니다.</p>'}</div>`;
+ h+=`<div class="zb"><h4>초등학교 <small>${esc(eTitle||'통학구역 없음')}${A.es.length?' · 공동통학구역 포함':''}</small></h4>${eAll.length?eAll.map(s=>srow(s,'ele',s.shared?'<span class="bd sh">공동통학구역</span>':'')).join(''):'<p class="nn">이 위치는 초등학교 통학구역 자료에 없습니다.</p>'}<p class="nn">초등학교는 주소마다 정해진 통학구역 1곳으로 배정됩니다(공동통학구역은 2~3곳). 중학교처럼 여러 학교가 묶인 학교군이 아니어서 보통 한 곳만 나옵니다.</p>${(()=>{const own=new Set(eAll.map(s=>s.n));const nb=Object.values(Z.SC).filter(s=>s.t==='초'&&!own.has(s.n)).map(s=>({...s,d:dist(P,s)})).sort((a,b)=>a.d-b.d).slice(0,5);return nb.length?`<details><summary>가까운 다른 초등학교 ${nb.length}곳 보기 (통학구역 밖)</summary>${nb.map(s=>srow(s,'ele')).join('')}</details>`:''})()}</div>`;
  h+=block('중학교',A.m?.n,A.mS,'mid');
  h+=block('고등학교',A.h?.n,A.hS,'high','고등학군은 일반고 배정 기준입니다.');
  const pos=t=>items.find(x=>x.k===t.k&&x.i===t.i);
