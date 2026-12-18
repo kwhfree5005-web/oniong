@@ -608,7 +608,9 @@ function pip(rs,x,y){let c=false;for(const a of rs){for(let i=0,n=a.length,j=n-2
 const ll=(lat,lon)=>[(lon-Z.LON0)*Z.KX/Z.U,-(lat-Z.LAT0)*Z.KY/Z.U];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)*Z.U;
 
-async function load(){
+let loadP=null;
+function load(){return loadP||(loadP=load0().finally(()=>{if(!Z)loadP=null}))}
+async function load0(){
  if(Z)return;
  try{const r=await fetch('zones.json');Z=await r.json()}catch(e){hint.textContent='학구 자료(zones.json)를 불러오지 못했습니다.';return}
  let C={};try{const r=await fetch('coords.json');if(r.ok)C=await r.json()}catch(e){}
@@ -675,7 +677,7 @@ function setPoint(x,y,label,addr){
  const m=Z.M.find(z=>pip(z.R,x,y))||nearZ(Z.M,x,y,800),h=Z.H.find(z=>pip(z.R,x,y))||nearZ(Z.H,x,y,800);
  const ids=zs=>[...new Set(zs.flatMap(z=>z.s))].map(sc).filter(Boolean).map(s=>({...s,d:dist(p,s)})).sort((a,b)=>a.d-b.d);
  const eS=ids(e),esS=ids(es).filter(s=>!eS.some(t=>t.n===s.n));
- P={x,y,label,q:SRCH,gu:gu.n,A:{e,es,eNear,m,h,eS,esS,mS:m?ids([m]):[],hS:h?ids([h]):[]}};
+ P={x,y,label,q:SRCH,more:{},gu:gu.n,A:{e,es,eNear,m,h,eS,esS,mS:m?ids([m]):[],hS:h?ids([h]):[]}};
  shown=60;compute();hint.textContent=label;
 }
 // 일반 유치원·어린이집: 카카오 장소 검색(분류: 어린이집·유치원)으로 고른 위치 주변을 가까운 순으로 가져옵니다(최대 45곳).
@@ -770,6 +772,16 @@ function renderRes(){
  if(on.has('core'))h+=wide(sp,'특수학교',o=>`<span class="bd sh">${esc(o.v[1])}</span>`);
  const vh=SEC.high.I.map((o,i)=>({k:'high',o,i})).filter(t=>t.o.v[0]!=='일반계고').map(t=>{const q=pos(t);return{...t,d:q?dist(P,q):null}}).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
  if(on.has('high'))h+=wide(vh,'특수학급이 있는 특성화고·특목고',o=>`<span class="bd">${esc(o.v[1])}</span>${o.v[3]?`<span class="bd${o.v[3]!=='공립'?' fd':''}">${esc(o.v[3])}</span>`:''}`,2);
+ // 치료지원 제공기관·진로직업 기관: 고른 위치에서 가까운 순으로 5곳, 「더 보기」로 10곳씩 더
+ const nbl=(k,title,sub)=>{
+  if(!on.has(k))return '';
+  const all=items.filter(t=>t.k===k).map(t=>({...t,d:dist(P,t)})).sort((a,b)=>a.d-b.d);
+  if(!all.length)return '';
+  const n=P.more[k]||5,row=t=>`<div class="sr"><span><b>${esc(t.o.nm)}</b>${sub(t.o)}</span><span class="ds">${fmt(t.d)}</span><span class="sub">${esc(t.o.a)}${t.o.v.some(v=>/^0\d{1,3}-?\d/.test(v))?' · ☎ '+telA(t.o.v.find(v=>/^0\d{1,3}-?\d/.test(v))):''} ${rBtn({k:t.k,i:t.i})}${iBtns(t.k,t.i,t.o)}</span></div>`;
+  return `<div class="zb"><h4>${title} <small>가까운 순 · 전체 ${all.length}곳</small></h4>${all.slice(0,n).map(row).join('')}${all.length>n?`<button type="button" class="nmore" data-more="${k}">더 보기 (남은 ${all.length-n}곳)</button>`:''}</div>`;
+ };
+ h+=nbl('therapy','치료지원 제공기관',o=>o.v[1]?`<span class="bd sh">${esc(o.v[1])}</span>`:'');
+ h+=nbl('career','진로직업 협력기관',o=>o.v[0]?`<span class="bd">${esc(o.v[0])}</span>`:'');
  h+=`<p class="nn">학구 자료: 한국교육시설안전원 학구도(2026. 9. 20. 기준). 특수교육대상학생의 학교 배치는 특수교육운영위원회 심의를 거쳐 정해지므로 학구 밖 학교로 배치될 수도 있습니다. 자세한 내용은 관할 특수교육지원센터에 문의하세요.</p>`;
  if(!P.q){const near=[...P.near.filter(t=>on.has(t.k)),...(GEN?[...P.gen,...(P.gk?.list||[]).filter(t=>!(t.sp&&on.has(t.k)&&P.near.some(n=>nkey(n.o.nm)===nkey(t.s.n))))].filter(t=>GSET.has(t.k)):[])].sort((a,b)=>a.d-b.d);
  h+=`<div><h3>반경 ${fmt(R)} 안 기관 <small>${near.length}곳 · 고른 종류만</small></h3></div>`;
@@ -792,6 +804,7 @@ res.addEventListener('change',ev=>{if(ev.target.id==='gall'){GSET=ev.target.chec
 res.addEventListener('click',ev=>{
  const pk=ev.target.closest('.pk');if(pk){pick(lastC[+pk.dataset.i]);return}
  const al=ev.target.closest('#nflt [data-all]');if(al){on=al.dataset.all==='1'?new Set(Object.keys(CAT)):new Set();GSET=al.dataset.all==='1'?new Set(GKEYS):new Set();try{localStorage.setItem('oniong.nearGenSet',JSON.stringify([...GSET]))}catch(e){}saveOn();shown=60;compute();res.querySelector(`#nflt [data-all="${al.dataset.all}"]`)?.focus();return}
+ const mo=ev.target.closest('[data-more]');if(mo&&P){const k=mo.dataset.more;P.more[k]=(P.more[k]||5)+10;renderRes();(res.querySelector(`[data-more="${k}"]`)||res.querySelectorAll(`.zb`)[0])?.focus?.();return}
  if(ev.target.closest('#nmore')){shown+=60;renderRes();return}
  const li=ev.target.closest('.il li');if(li)hl(li.dataset.id,false);
 });
