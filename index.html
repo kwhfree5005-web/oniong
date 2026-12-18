@@ -678,6 +678,7 @@ function setPoint(x,y,label,addr){
  const ids=zs=>[...new Set(zs.flatMap(z=>z.s))].map(sc).filter(Boolean).map(s=>({...s,d:dist(p,s)})).sort((a,b)=>a.d-b.d);
  const eS=ids(e),esS=ids(es).filter(s=>!eS.some(t=>t.n===s.n));
  P={x,y,label,q:SRCH,more:{},gu:gu.n,A:{e,es,eNear,m,h,eS,esS,mS:m?ids([m]):[],hS:h?ids([h]):[]}};
+ on=new Set(Object.keys(CAT));GSET=new Set();try{localStorage.removeItem('oniong.nearOn');localStorage.removeItem('oniong.nearGenSet')}catch(e){}
  shown=60;compute();hint.textContent=label;
 }
 // 일반 유치원·어린이집: 카카오 장소 검색(분류: 어린이집·유치원)으로 고른 위치 주변을 가까운 순으로 가져옵니다(최대 45곳).
@@ -839,9 +840,13 @@ async function cands(q){
  (isAddr(q)?[A,lc,PL]:[lc,PL,A]).forEach(L=>L.forEach(add));
  const R=out.slice(0,15);if(k||!window.KAKAO_KEY)CQ.set(q,R);return R;
 }
+const RK='oniong.recent';
+const rcGet=()=>{try{const v=JSON.parse(localStorage.getItem(RK));return Array.isArray(v)?v:[]}catch(e){return[]}};
+function rcAdd(c,x,y){try{const L=rcGet().filter(r=>r.t!==c.t);L.unshift({t:c.t,s:c.kind==='r'?c.s0:c.s,x,y});localStorage.setItem(RK,JSON.stringify(L.slice(0,8)))}catch(e){}}
+const rcList=q=>{const t=nzs(q);return rcGet().filter(r=>!t||nzs(r.t+r.s).includes(t)).map(r=>({t:r.t,s0:r.s,s:'최근 검색 · '+r.s,x:r.x,y:r.y,kind:'r'}))};
 function pick(c){
  SRCH=true;sHide();sN++;nq.value=c.t;
- const ad=/^부산/.test(c.t)?c.t:c.s;if(c.lat!=null){const [x,y]=ll(c.lat,c.lon);setPoint(x,y,c.t,ad)}else setPoint(c.x,c.y,c.t,ad);
+ const ad=/^부산/.test(c.t)?c.t:(c.kind==='r'?c.s0:c.s);const [x,y]=c.lat!=null?ll(c.lat,c.lon):[c.x,c.y];setPoint(x,y,c.t,ad);if(P)rcAdd(c,x,y);
 }
 async function search(q){
  await load();if(!Z)return;SRCH=true;
@@ -879,15 +884,15 @@ const nq=$('nq'),sug=document.createElement('ul');
 sug.className='sug';sug.id='nsug';sug.setAttribute('role','listbox');sug.setAttribute('aria-label','검색 결과');sug.hidden=true;$('nfq').appendChild(sug);
 nq.setAttribute('role','combobox');nq.setAttribute('aria-autocomplete','list');nq.setAttribute('aria-controls','nsug');nq.setAttribute('aria-expanded','false');nq.autocomplete='off';
 let sL=[],sI=-1,sT=0,sN=0;
-function sShow(L,q){sL=L;sI=-1;sug.innerHTML=L.length?L.map((c,i)=>`<li role="option" id="ns${i}" data-i="${i}" aria-selected="false"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></li>`).join(''):`<li class="em">'${esc(q)}' 목록에 없습니다. 찾기를 누르면 근처 위치로 찾아 봅니다.</li>`;sug.hidden=false;nq.setAttribute('aria-expanded','true')}
+function sShow(L,q){sL=L;sI=-1;if(!q&&!L.length){sHide();return}sug.innerHTML=(!q?'<li class="em" style="display:flex;justify-content:space-between;align-items:center"><span>최근 검색</span><button type="button" data-clear="1" style="border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">기록 지우기</button></li>':'')+(L.length?L.map((c,i)=>`<li role="option" id="ns${i}" data-i="${i}" aria-selected="false"><b>${esc(c.t)}</b><span>${esc(c.s)}</span></li>`).join(''):`<li class="em">'${esc(q)}' 목록에 없습니다. 찾기를 누르면 근처 위치로 찾아 봅니다.</li>`);sug.hidden=false;nq.setAttribute('aria-expanded','true')}
 function sHide(){sug.hidden=true;sI=-1;nq.setAttribute('aria-expanded','false');nq.removeAttribute('aria-activedescendant')}
 function sMark(){[...sug.children].forEach((li,i)=>li.setAttribute('aria-selected',i===sI));if(sI>=0){sug.children[sI].scrollIntoView({block:'nearest'});nq.setAttribute('aria-activedescendant','ns'+sI)}}
-nq.addEventListener('input',()=>{clearTimeout(sT);const q=nq.value.trim();if(q.length<2){sN++;sHide();return}sT=setTimeout(async()=>{const n=++sN;await load();if(!Z)return;const L=await cands(q);if(n===sN&&nq.value.trim()===q&&document.activeElement===nq)sShow(L,q)},250)});
+nq.addEventListener('input',()=>{clearTimeout(sT);const q=nq.value.trim();if(q.length<2){sN++;sShow(rcList(''),'');return}sT=setTimeout(async()=>{const n=++sN;await load();if(!Z)return;const C=await cands(q),R=rcList(q),L=[...R,...C.filter(c=>!R.some(r=>nzs(r.t)===nzs(c.t)))].slice(0,15);if(n===sN&&nq.value.trim()===q&&document.activeElement===nq)sShow(L,q)},250)});
 nq.addEventListener('keydown',ev=>{if(sug.hidden||!sL.length)return;if(ev.key==='ArrowDown'){ev.preventDefault();sI=(sI+1)%sL.length;sMark()}else if(ev.key==='ArrowUp'){ev.preventDefault();sI=sI<=0?sL.length-1:sI-1;sMark()}else if(ev.key==='Escape'){sHide()}else if(ev.key==='Enter'&&sI>=0){ev.preventDefault();pick(sL[sI])}});
-nq.addEventListener('focus',()=>{if(sL.length&&nq.value.trim().length>=2&&P?.label!==nq.value)sShow(sL,nq.value.trim())});
+nq.addEventListener('focus',()=>{if(nq.value.trim().length<2){sShow(rcList(''),'');return}if(sL.length&&nq.value.trim().length>=2&&P?.label!==nq.value)sShow(sL,nq.value.trim())});
 nq.addEventListener('blur',()=>setTimeout(sHide,150));
 sug.addEventListener('mousedown',ev=>ev.preventDefault());
-sug.addEventListener('click',ev=>{const li=ev.target.closest('li[data-i]');if(li)pick(sL[+li.dataset.i])});
+sug.addEventListener('click',ev=>{if(ev.target.closest('[data-clear]')){try{localStorage.removeItem(RK)}catch(e){}sHide();nq.focus();return}const li=ev.target.closest('li[data-i]');if(li)pick(sL[+li.dataset.i])});
 $('nfq').addEventListener('submit',ev=>{ev.preventDefault();clearTimeout(sT);sN++;sHide();const q=nq.value.trim();if(q)search(q)});
 $('ngeo').addEventListener('click',async()=>{
  await load();if(!Z)return;
