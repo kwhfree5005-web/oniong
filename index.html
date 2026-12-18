@@ -1155,8 +1155,12 @@ const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disco
 }
 </script>
 <style>
-.langw{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:0 4px 0 10px;background:var(--card);min-height:40px;align-self:center;app-region:no-drag}
-.langw select{border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink);padding:8px 4px;min-height:38px;cursor:pointer}
+.langw{position:relative;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;background:var(--card);min-height:40px;cursor:pointer;app-region:no-drag}
+.langw:hover,.langw:focus-within{border-color:var(--acc2)}
+.langw .lg,.langw .la{position:absolute;top:50%;transform:translateY(-50%);pointer-events:none}
+.langw .lg{left:12px}.langw .la{right:12px;font-size:11px;color:var(--mute)}
+.langw select{appearance:none;-webkit-appearance:none;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--ink);padding:9px 32px 9px 36px;min-height:40px;width:100%;border-radius:999px;cursor:pointer}
+.langw select:focus-visible{outline:2px solid var(--acc2);outline-offset:2px}
 html:not([lang=ko]) header h1{white-space:normal;font-size:clamp(30px,5vw,60px)}
 @media(max-width:700px){html:not([lang=ko]) header h1{font-size:min(8vw,34px)}}
 </style>
@@ -1262,7 +1266,7 @@ window.I18N=(()=>{
   const h=document.querySelector('header .hr');
   if(h&&!document.getElementById('lang')){
    const w=document.createElement('label');w.className='langw i18n-skip';
-   w.innerHTML='<span aria-hidden="true">🌐</span><select id="lang" aria-label="Language / 언어">'+LANGS.map(([k,n])=>`<option value="${k}"${k===L?' selected':''}>${n}</option>`).join('')+'</select>';
+   w.innerHTML='<span class="lg" aria-hidden="true">🌐</span><select id="lang" aria-label="Language / 언어">'+LANGS.map(([k,n])=>`<option value="${k}"${k===L?' selected':''}>${n}</option>`).join('')+'</select><span class="la" aria-hidden="true">▼</span>';
    h.prepend(w);w.querySelector('select').addEventListener('change',e=>set(e.target.value));
   }
   all();
