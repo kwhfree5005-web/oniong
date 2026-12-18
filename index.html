@@ -225,6 +225,9 @@ aside{background:var(--card);border:1px solid var(--line);border-radius:22px;pad
 .fgen{margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
 .fgh{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-bottom:6px;font-size:14px}
 .fgh i{display:inline-block;width:10px;height:10px;border-radius:50%}
+.gall{display:inline-flex;align-items:center;gap:6px;border:2px solid #3e4c53;border-radius:999px;padding:5px 12px 5px 8px;min-height:40px;cursor:pointer;user-select:none}
+.gall:has(input:checked),.gall:has(input:indeterminate){background:color-mix(in srgb,#7b8a91 18%,transparent)}
+.gall input{width:18px;height:18px;margin:0;accent-color:#3e4c53}
 .fgh small{flex-basis:100%;color:var(--mute);font-size:12px}
 .fgen label{border:2px dashed #7b8a91}
 .fgen label:has(input:checked){border-style:solid;border-color:#3e4c53;background:color-mix(in srgb,#7b8a91 18%,transparent)}
@@ -736,7 +739,7 @@ function renderRes(){
  const eTitle=A.e.map(z=>z.n).join(', ')||A.es.map(z=>z.n).join(', ')||'';
  let h=`<div><h3>${esc(P.label)}<small>${esc(P.gu)}</small></h3></div>`;
  const cnt={};P.near.forEach(t=>cnt[t.k]=(cnt[t.k]||0)+1);
- h+=`<fieldset class="flt" id="nflt"><legend>보고 싶은 정보만 고르기</legend><div class="fck">${Object.entries(CAT).map(([k,[n,c]])=>`<label><input type="checkbox" value="${k}"${on.has(k)?' checked':''}><i style="background:${c}"></i>${FLN[k]||n}<em>${cnt[k]||0}</em></label>`).join('')}</div><div class="fgen"><div class="fgh"><i style="background:#7b8a91;border:2px solid #3e4c53"></i><b>일반 기관 포함</b><small>특수교육 기관이 아닌 일반 어린이집·유치원·학교 (위 종류 선택과 따로 골라요)</small></div><div class="fck">${GKEYS.map(k=>{const n=k==='kin'||k==='daycare'?(P.gk&&!P.gk.load&&P.gk.key?(P.gk.list||[]).filter(t=>t.k===k&&!t.sp).length:''):P.gen.filter(t=>t.k===k).length;return `<label><input type="checkbox" class="gck" value="${k}"${GSET.has(k)?' checked':''}><i style="background:#7b8a91;box-shadow:inset 0 0 0 2px ${CAT[k][1]}"></i>${GLAB[k]}<em>${GSET.has(k)||!(k==='kin'||k==='daycare')?n:''}</em></label>`}).join('')}</div></div><div class="fall"><button type="button" data-all="1">전체 선택</button><button type="button" data-all="0">모두 해제</button><span>숫자는 반경 ${fmt(R)} 안 기관 수</span></div></fieldset>`;
+ h+=`<fieldset class="flt" id="nflt"><legend>보고 싶은 정보만 고르기</legend><div class="fck">${Object.entries(CAT).map(([k,[n,c]])=>`<label><input type="checkbox" value="${k}"${on.has(k)?' checked':''}><i style="background:${c}"></i>${FLN[k]||n}<em>${cnt[k]||0}</em></label>`).join('')}</div><div class="fgen"><div class="fgh"><label class="gall"><input type="checkbox" id="gall"${GSET.size===GKEYS.length?' checked':''}><i style="background:#7b8a91;border:2px solid #3e4c53"></i><b>일반 기관 포함 (전체 켜기·끄기)</b></label><small>특수교육 기관이 아닌 일반 어린이집·유치원·학교 (위 종류 선택과 따로 골라요)</small></div><div class="fck">${GKEYS.map(k=>{const n=k==='kin'||k==='daycare'?(P.gk&&!P.gk.load&&P.gk.key?(P.gk.list||[]).filter(t=>t.k===k&&!t.sp).length:''):P.gen.filter(t=>t.k===k).length;return `<label><input type="checkbox" class="gck" value="${k}"${GSET.has(k)?' checked':''}><i style="background:#7b8a91;box-shadow:inset 0 0 0 2px ${CAT[k][1]}"></i>${GLAB[k]}<em>${GSET.has(k)||!(k==='kin'||k==='daycare')?n:''}</em></label>`}).join('')}</div></div><div class="fall"><button type="button" data-all="1">전체 선택</button><button type="button" data-all="0">모두 해제</button><span>숫자는 반경 ${fmt(R)} 안 기관 수</span></div></fieldset>`;
  if(!on.size&&!GEN){res.innerHTML=h+'<p class="nmsg">위에서 볼 정보를 하나 이상 골라 주세요.</p>';return}
  const ctr=SEC.core.I.find(o=>o.v[0]==='특수교육지원센터'&&o.v[2].split('·')[0].includes(P.gu));
  if(ctr&&on.has('core'))h+=`<div class="zb ctr"><h4>관할 특수교육지원센터</h4><div class="sr"><span><b>${esc(ctr.nm)}</b></span><span class="ds">☎ ${telA(ctr.v[4])}</span><span class="sub">${esc(ctr.a)} · 학교 배치·상담 문의 ${rBtn({k:'core',i:SEC.core.I.indexOf(ctr)})}${iBtns('core',SEC.core.I.indexOf(ctr),ctr)}</span></div></div>`;
@@ -768,6 +771,7 @@ function renderRes(){
  const ms=Object.entries(missing).filter(([k])=>k!=='core').reduce((a,[,n])=>a+n,0);
  if(ms)h+=`<p class="nn">※ 위치 좌표가 아직 확인되지 않은 기관 ${ms}곳은 반경 검색에 나오지 않습니다.</p>`;
  res.innerHTML=h;
+ const ga=$('gall');if(ga)ga.indeterminate=GSET.size>0&&GSET.size<GKEYS.length;
 }
 const toU=ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
 svg.addEventListener('click',ev=>{if(!Z)return;const d=ev.target.closest('.nd');if(d){hl(d.dataset.id,true);return}const p=toU(ev);setPoint(p.x,p.y,'지도에서 고른 위치')});
@@ -776,7 +780,8 @@ function hl(id,scroll){svg.querySelectorAll('.nd.hi').forEach(e=>e.classList.rem
  const li=res.querySelector(`.il li[data-id="${id}"]`);if(li){li.classList.add('hi');if(scroll)li.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 const FLN={core:'특수학교·센터',kin:'유치원',ele:'초등학교',mid:'중학교',high:'고등학교',daycare:'어린이집',therapy:'치료지원 제공기관',career:'진로·직업 기관'};
 const saveOn=()=>{try{localStorage.setItem('oniong.nearOn',JSON.stringify([...on]))}catch(e){}};
-res.addEventListener('change',ev=>{if(ev.target.classList.contains('gck')){const v=ev.target.value;ev.target.checked?GSET.add(v):GSET.delete(v);try{localStorage.setItem('oniong.nearGenSet',JSON.stringify([...GSET]))}catch(e){}shown=60;compute();res.querySelector(`.gck[value="${v}"]`)?.focus();return}const c=ev.target.closest('#nflt input');if(!c)return;c.checked?on.add(c.value):on.delete(c.value);saveOn();shown=60;draw();renderRes();res.querySelector(`#nflt input[value="${c.value}"]`)?.focus()});
+res.addEventListener('change',ev=>{if(ev.target.id==='gall'){GSET=ev.target.checked?new Set(GKEYS):new Set();try{localStorage.setItem('oniong.nearGenSet',JSON.stringify([...GSET]))}catch(e){}shown=60;compute();$('gall')?.focus();return}
+ if(ev.target.classList.contains('gck')){const v=ev.target.value;ev.target.checked?GSET.add(v):GSET.delete(v);try{localStorage.setItem('oniong.nearGenSet',JSON.stringify([...GSET]))}catch(e){}shown=60;compute();res.querySelector(`.gck[value="${v}"]`)?.focus();return}const c=ev.target.closest('#nflt input');if(!c)return;c.checked?on.add(c.value):on.delete(c.value);saveOn();shown=60;draw();renderRes();res.querySelector(`#nflt input[value="${c.value}"]`)?.focus()});
 res.addEventListener('click',ev=>{
  const pk=ev.target.closest('.pk');if(pk){pick(lastC[+pk.dataset.i]);return}
  const al=ev.target.closest('#nflt [data-all]');if(al){on=al.dataset.all==='1'?new Set(Object.keys(CAT)):new Set();GSET=al.dataset.all==='1'?new Set(GKEYS):new Set();try{localStorage.setItem('oniong.nearGenSet',JSON.stringify([...GSET]))}catch(e){}saveOn();shown=60;compute();res.querySelector(`#nflt [data-all="${al.dataset.all}"]`)?.focus();return}
