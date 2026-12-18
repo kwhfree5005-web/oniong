@@ -326,6 +326,12 @@ button.rgo{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .fbtn:hover{border-color:#e0a400}
 .fbig{display:inline-flex;align-items:center;gap:6px;border:1px solid #e0a400;background:none;color:var(--ink);border-radius:12px;padding:8px 12px;min-height:44px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .fbig[aria-pressed=true]{background:#ffc53d;color:#3d2a00}
+.tdn{display:flex;align-items:center;gap:8px}
+.tdn b{flex:1;text-align:center;font-size:15px}
+.tdt{font-size:12px;background:var(--acc2);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:1px}
+.tda{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:44px;height:44px;font-size:16px;cursor:pointer}
+.tda:hover{border-color:var(--acc2);color:var(--acc2)}
+.tdo{border:1px solid var(--acc2);background:none;color:var(--acc2);border-radius:999px;padding:4px 10px;min-height:36px;font-size:13px;font-weight:600;cursor:pointer}
 .td{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:14px}
 .td h5{margin:0 0 2px;font-size:13px;color:var(--mute);font-weight:700}
 .td ul{margin:0;padding-left:18px}
@@ -1037,9 +1043,9 @@ function neisQ(svc,prm){
  const p=fetch(u).then(r=>r.json()).then(j=>j[svc]?.[1]?.row||[]).catch(()=>null);
  NQ.set(u,p);p.then(v=>{if(v===null)NQ.delete(u)});return p;
 }
-async function todayOf(lookup){
+async function todayOf(lookup,day){
  const r=await neis(lookup);if(!r)return r===undefined?null:{none:1};
- const t=ymdKST();
+ const t=day||ymdKST();
  const [meal,sch]=await Promise.all([neisQ('mealServiceDietInfo',{SD_SCHUL_CODE:r.SD_SCHUL_CODE,MLSV_YMD:t}),neisQ('SchoolSchedule',{SD_SCHUL_CODE:r.SD_SCHUL_CODE,AA_FROM_YMD:t,AA_TO_YMD:addDay(t,30)})]);
  if(meal===null&&sch===null)return null;
  const ev=(sch||[]).filter(x=>x.EVENT_NM&&!/토요휴업일/.test(x.EVENT_NM));
@@ -1048,24 +1054,27 @@ async function todayOf(lookup){
 }
 const evNm=x=>esc(x.EVENT_NM)+(x.SBTR_DD_SC_NM&&x.SBTR_DD_SC_NM!=='해당없음'?` <small>${esc(x.SBTR_DD_SC_NM)}</small>`:'');
 function todayHTML(d){
- const t=ymdKST(),head=`<h4 class="ih">📅 오늘 ${md(t)}</h4>`;
+ const T=ymdKST(),t=d.lookup?addDay(T,d.day||0):T,isT=t===T;
+ const head=d.lookup?`<div class="ih tdn"><button type="button" class="tda" data-act="dprev" aria-label="전날">◀</button><b>📅 ${md(t)}${isT?' <span class="tdt">오늘</span>':''}</b><button type="button" class="tda" data-act="dnext" aria-label="다음 날">▶</button>${isT?'':'<button type="button" class="tdo" data-act="dtoday">오늘로</button>'}</div>`:`<h4 class="ih">📅 오늘 ${md(t)}</h4>`;
+ const W=isT?'오늘의':'이 날의';
  if(!d.lookup){
-  const why=d.kind==='kin'?'단설·사립 유치원의 급식·행사는 나이스로 공개되지 않아요. 유치원알리미에서 급식 공시를 볼 수 있어요.':d.kind==='day'?'어린이집 급식·행사는 실시간으로 공개되지 않아요. 어린이집 정보공개포털에서 급식 관련 공시를 볼 수 있어요.':'이 기관은 급식·행사 일정이 공개되지 않아요. 필요하면 기관에 직접 문의해 주세요.';
+  const gu=(String(d.a||'').match(/([가-힣]+(구|군))/)||[])[1]||'';
+  const why=d.kind==='kin'?'단설·사립 유치원의 급식·행사는 나이스로 공개되지 않아요. 유치원알리미에서 급식 공시를 볼 수 있어요.':d.kind==='day'?`어린이집별 식단은 공공 자료로 공개되지 않아요. 많은 어린이집이 구·군 <b>어린이급식관리지원센터</b>의 월간 식단을 쓰니, 아래에서 ${gu?esc(gu)+' ':''}센터 식단을 확인하거나 어린이집에 직접 문의해 주세요.</p><div class="iq">${ext('https://search.naver.com/search.naver?query='+encodeURIComponent('부산 '+gu+' 어린이급식관리지원센터 월간 식단'),(gu||'부산')+' 어린이급식관리지원센터 식단','rgo sub')}</div><p class="rtn">`:'이 기관은 급식·행사 일정이 공개되지 않아요. 필요하면 기관에 직접 문의해 주세요.';
   return head+`<div class="td"><h5>🍱 오늘의 급식</h5><p class="rtm" style="margin:0">공개된 정보 없음</p></div><div class="td"><h5>🗓 오늘의 주요 행사(일정)</h5><p class="rtm" style="margin:0">공개된 정보 없음</p></div><p class="rtn" style="margin-top:6px">${why}</p>`;
  }
  const x=d.td;
- if(x===undefined||x==='load')return head+'<p class="rtm">오늘의 급식과 일정을 불러오는 중…</p>';
+ if(x===undefined||x==='load')return head+`<p class="rtm">${W} 급식과 일정을 불러오는 중…</p>`;
  if(x===null)return head+'<p class="rtm">지금은 나이스에서 급식·일정을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.</p>';
  if(x.none)return head+'<p class="rtm">나이스에서 이 학교를 찾지 못해 급식·일정을 보여 드릴 수 없어요.</p>';
  let h=head;
- h+='<div class="td"><h5>🍱 오늘의 급식'+(d.parent?' <small>(병설 초등학교 기준 · 유치원 식단과 다를 수 있어요)</small>':'')+'</h5>';
+ h+=`<div class="td"><h5>🍱 ${W} 급식`+(d.parent?' <small>(병설 초등학교 기준 · 유치원 식단과 다를 수 있어요)</small>':'')+'</h5>';
  if(x.mealErr)h+='<p class="rtm" style="margin:0">급식 정보를 불러오지 못했어요.</p>';
- else if(!x.meal.length)h+='<p class="rtm" style="margin:0">오늘은 등록된 급식이 없어요. (주말·방학·휴업일일 수 있어요)</p>';
+ else if(!x.meal.length)h+=`<p class="rtm" style="margin:0">${isT?'오늘은':'이 날은'} 등록된 급식이 없어요. (주말·방학·휴업일일 수 있어요)</p>`;
  else h+=x.meal.map(m=>`<div style="margin-top:4px"><b>${esc(m.nm)}</b>${m.cal?` <small>${esc(m.cal)}</small>`:''}<ul>${m.dish.map(f=>`<li>${esc(f.n)}${f.al?` <small>(${esc(f.al)})</small>`:''}</li>`).join('')}</ul></div>`).join('')+'<p class="rtn" style="margin-top:4px">괄호 안 숫자는 알레르기 유발 식품 번호예요(1 난류, 2 우유, 5 대두, 6 밀 등).</p>';
- h+='</div><div class="td"><h5>🗓 오늘의 주요 행사(일정)</h5>';
+ h+=`</div><div class="td"><h5>🗓 ${W} 주요 행사(일정)</h5>`;
  if(x.schErr)h+='<p class="rtm" style="margin:0">학사일정을 불러오지 못했어요.</p>';
  else{
-  h+=x.today.length?x.today.map(e=>`<div class="ev">${evNm(e)}</div>`).join(''):'<p class="rtm" style="margin:0">오늘 등록된 행사가 없어요.</p>';
+  h+=x.today.length?x.today.map(e=>`<div class="ev">${evNm(e)}</div>`).join(''):`<p class="rtm" style="margin:0">${isT?'오늘':'이 날'} 등록된 행사가 없어요.</p>`;
   if(x.next.length)h+=`<div class="up">다가오는 일정: ${x.next.map(e=>`${md(e.AA_YMD)} ${esc(e.EVENT_NM)}`).join(' · ')}</div>`;
  }
  h+='</div><p class="rtn" style="margin-top:6px">출처: 나이스 교육정보 개방포털 급식식단정보·학사일정(실시간 조회)</p>';
@@ -1083,6 +1092,9 @@ async function openInfo(ds){
  }
 }
 document.addEventListener('click',ev=>{const b=ev.target.closest('.ibtn');if(!b)return;ev.preventDefault();ev.stopPropagation();openInfo(b.dataset)},true);
+async function dayGo(n){const d=ID;if(!d||!d.lookup)return;d.day=n==null?0:(d.day||0)+n;const want=d.day;d.td='load';infoRender();rt.querySelector(n==null?'[data-act="dnext"]':n<0?'[data-act="dprev"]':'[data-act="dnext"]')?.focus();const td=await todayOf(d.lookup,addDay(ymdKST(),want));if(ID!==d||d.day!==want)return;d.td=td;infoRender();rt.querySelector(n==null?'[data-act="dnext"]':n<0?'[data-act="dprev"]':'[data-act="dnext"]')?.focus()}
+rt.addEventListener('click',ev=>{const b=ev.target.closest('[data-act="dprev"],[data-act="dnext"],[data-act="dtoday"]');if(!b)return;ev.stopPropagation();const a=b.dataset.act;dayGo(a==='dtoday'?null:a==='dprev'?-1:1)});
+document.addEventListener('keydown',ev=>{if(rt.hidden||rt.dataset.mode!=='info'||!ID?.lookup||/INPUT|TEXTAREA/.test(ev.target.tagName))return;if(ev.key==='ArrowLeft'){ev.preventDefault();dayGo(-1)}else if(ev.key==='ArrowRight'){ev.preventDefault();dayGo(1)}});
 rt.addEventListener('click',ev=>{const a=ev.target.closest('[data-act="route"]');if(!a||!ID)return;const d=ID;ID=null;openRoute(d.k!=null?{k:d.k,i:d.i}:{n:d.n,a:d.a,x:d.x??'',y:d.y??''})});
 
 // ── 나의 관심 기관 창(화면 오른쪽 아래에 항상 떠 있음) ──
