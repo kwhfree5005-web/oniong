@@ -597,7 +597,7 @@ const CAT={core:['특수학교·센터','#ff5b45'],kin:['유치원','#e08a00'],e
 const RADS=[300,500,1000,2000,3000,5000,10000];
 const svg=$('nmap'),res=$('nres'),hint=$('nmh');
 const GKEYS=['daycare','kin','ele','mid','high'],GLAB={daycare:'일반 어린이집',kin:'유치원(특수학급 없음)',ele:'초등학교(특수학급 없음)',mid:'중학교(특수학급 없음)',high:'고등학교(특수학급 없음)'};
-let GSET=(()=>{try{const v=JSON.parse(localStorage.getItem('oniong.nearGenSet'));if(Array.isArray(v))return new Set(v.filter(k=>GKEYS.includes(k)));if(localStorage.getItem('oniong.nearGen')==='1')return new Set(GKEYS)}catch(e){}return new Set()})(),GEN=false,Z=null,items=[],missing={},P=null,R=1000,on=(()=>{try{const v=JSON.parse(localStorage.getItem('oniong.nearOn'));if(Array.isArray(v))return new Set(v.filter(k=>k in CAT))}catch(e){}return new Set(Object.keys(CAT))})(),shown=60,VB0,kakaoP=null;
+let GSET=(()=>{try{const v=JSON.parse(localStorage.getItem('oniong.nearGenSet'));if(Array.isArray(v))return new Set(v.filter(k=>GKEYS.includes(k)));if(localStorage.getItem('oniong.nearGen')==='1')return new Set(GKEYS)}catch(e){}return new Set()})(),GEN=false,Z=null,items=[],missing={},P=null,R=1000,on=(()=>{try{const v=JSON.parse(localStorage.getItem('oniong.nearOn'));if(Array.isArray(v))return new Set(v.filter(k=>k in CAT))}catch(e){}return new Set(Object.keys(CAT))})(),shown=60,VB0,kakaoP=null,SRCH=false;
 const fmt=m=>m<1000?Math.round(m/10)*10+'m':m%1000===0?m/1000+'km':(m/1000).toFixed(1)+'km';
 $('nrad').insertAdjacentHTML('beforeend',RADS.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===R}">${fmt(r)}</button>`).join(''));
 $('nlg').innerHTML=Object.values(CAT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#7b8a91"></i>일반 학교·유치원·어린이집</span><span><i style="background:none;border:2px solid var(--acc);border-radius:2px"></i>초등 통학구역</span><span><i style="background:none;border:2px dashed var(--acc2);border-radius:2px"></i>중학교 학교군</span>';
@@ -675,7 +675,7 @@ function setPoint(x,y,label,addr){
  const m=Z.M.find(z=>pip(z.R,x,y))||nearZ(Z.M,x,y,800),h=Z.H.find(z=>pip(z.R,x,y))||nearZ(Z.H,x,y,800);
  const ids=zs=>[...new Set(zs.flatMap(z=>z.s))].map(sc).filter(Boolean).map(s=>({...s,d:dist(p,s)})).sort((a,b)=>a.d-b.d);
  const eS=ids(e),esS=ids(es).filter(s=>!eS.some(t=>t.n===s.n));
- P={x,y,label,gu:gu.n,A:{e,es,eNear,m,h,eS,esS,mS:m?ids([m]):[],hS:h?ids([h]):[]}};
+ P={x,y,label,q:SRCH,gu:gu.n,A:{e,es,eNear,m,h,eS,esS,mS:m?ids([m]):[],hS:h?ids([h]):[]}};
  shown=60;compute();hint.textContent=label;
 }
 // 일반 유치원·어린이집: 카카오 장소 검색(분류: 어린이집·유치원)으로 고른 위치 주변을 가까운 순으로 가져옵니다(최대 45곳).
@@ -759,29 +759,29 @@ function renderRes(){
   if(!inR.length)return `<div class="zb"><h4>${title} <small>반경 ${fmt(R)} 안 0곳</small></h4><p class="nn">정한 반경 안에는 없습니다. 가장 가까운 곳은 다음과 같습니다.</p>${all.slice(0,2).map(row).join('')}</div>`;
   return `<div class="zb"><h4>${title} <small>반경 ${fmt(R)} 안 ${inR.length}곳 · 가까운 순</small></h4>${inR.slice(0,3).map(row).join('')}${inR.length>3?`<details><summary>나머지 ${inR.length-3}곳 보기</summary>${inR.slice(3).map(row).join('')}</details>`:''}</div>`;
  };
- if(on.has('kin'))h+=kid('kin','유치원 특수학급',o=>`<span class="bd">${esc(o.v[1])}</span>${o.v[3]&&o.v[3]!=='공립'?`<span class="bd fd">${esc(o.v[3])}</span>`:''}`);
- if(on.has('daycare'))h+=kid('daycare','장애아 어린이집',o=>`<span class="bd sh">${esc(o.v[0])}</span>${o.v[1]?`<span class="bd${o.v[1]!=='국공립'?' fd':''}">${esc(o.v[1])}</span>`:''}`);
  const eAll=[...A.eS,...A.esS.map(s=>({...s,shared:1}))];
  if(on.has('ele'))h+=`<div class="zb"><h4>초등학교 <small>${esc(eTitle||'통학구역 없음')}${A.es.length?' · 공동통학구역 포함':''}</small></h4>${eAll.length?eAll.map(s=>srow(s,'ele',s.shared?'<span class="bd sh">공동통학구역</span>':'')).join(''):'<p class="nn">이 위치는 초등학교 통학구역 자료에 없습니다.</p>'}${A.eNear?'<p class="nn"><b>이 위치는 학구도 자료의 경계선 사이에 있어 가장 가까운 통학구역으로 보여 드립니다.</b> 정확한 배정 학교는 관할 교육지원청에 확인해 주세요.</p>':''}<p class="nn">초등학교는 주소마다 정해진 통학구역 1곳으로 배정됩니다(공동통학구역은 2~3곳). 중학교처럼 여러 학교가 묶인 학교군이 아니어서 보통 한 곳만 나옵니다.</p>${(()=>{const own=new Set(eAll.map(s=>s.n));const nb=Object.values(Z.SC).filter(s=>s.t==='초'&&!own.has(s.n)).map(s=>({...s,d:dist(P,s)})).sort((a,b)=>a.d-b.d).slice(0,5);return nb.length?`<details><summary>가까운 다른 초등학교 ${nb.length}곳 보기 (통학구역 밖)</summary>${nb.map(s=>srow(s,'ele')).join('')}</details>`:''})()}</div>`;
  if(on.has('mid'))h+=block('중학교',A.m?.n,A.mS,'mid');
  if(on.has('high'))h+=block('고등학교',A.h?.n,A.hS,'high','고등학군은 일반고 배정 기준입니다.');
+ if(on.has('kin'))h+=kid('kin','유치원 특수학급',o=>`<span class="bd">${esc(o.v[1])}</span>${o.v[3]&&o.v[3]!=='공립'?`<span class="bd fd">${esc(o.v[3])}</span>`:''}`);
+ if(on.has('daycare'))h+=kid('daycare','장애아 어린이집',o=>`<span class="bd sh">${esc(o.v[0])}</span>${o.v[1]?`<span class="bd${o.v[1]!=='국공립'?' fd':''}">${esc(o.v[1])}</span>`:''}`);
  const pos=t=>items.find(x=>x.k===t.k&&x.i===t.i);
  const sp=SEC.core.I.map((o,i)=>({k:'core',o,i})).filter(t=>t.o.v[0]==='특수학교').map(t=>{const q=pos(t);return{...t,d:q?dist(P,q):null}}).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
  if(on.has('core'))h+=wide(sp,'특수학교',o=>`<span class="bd sh">${esc(o.v[1])}</span>`);
  const vh=SEC.high.I.map((o,i)=>({k:'high',o,i})).filter(t=>t.o.v[0]!=='일반계고').map(t=>{const q=pos(t);return{...t,d:q?dist(P,q):null}}).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
  if(on.has('high'))h+=wide(vh,'특수학급이 있는 특성화고·특목고',o=>`<span class="bd">${esc(o.v[1])}</span>${o.v[3]?`<span class="bd${o.v[3]!=='공립'?' fd':''}">${esc(o.v[3])}</span>`:''}`,2);
  h+=`<p class="nn">학구 자료: 한국교육시설안전원 학구도(2026. 9. 20. 기준). 특수교육대상학생의 학교 배치는 특수교육운영위원회 심의를 거쳐 정해지므로 학구 밖 학교로 배치될 수도 있습니다. 자세한 내용은 관할 특수교육지원센터에 문의하세요.</p>`;
- const near=[...P.near.filter(t=>on.has(t.k)),...(GEN?[...P.gen,...(P.gk?.list||[]).filter(t=>!(t.sp&&on.has(t.k)&&P.near.some(n=>nkey(n.o.nm)===nkey(t.s.n))))].filter(t=>GSET.has(t.k)):[])].sort((a,b)=>a.d-b.d);
+ if(!P.q){const near=[...P.near.filter(t=>on.has(t.k)),...(GEN?[...P.gen,...(P.gk?.list||[]).filter(t=>!(t.sp&&on.has(t.k)&&P.near.some(n=>nkey(n.o.nm)===nkey(t.s.n))))].filter(t=>GSET.has(t.k)):[])].sort((a,b)=>a.d-b.d);
  h+=`<div><h3>반경 ${fmt(R)} 안 기관 <small>${near.length}곳 · 고른 종류만</small></h3></div>`;
  h+=near.length?`<ul class="il" id="nil">${near.slice(0,shown).map(t=>{if(t.g)return `<li data-id="g-${t.id}"><span class="t" style="color:${CAT[t.k][1]}">${t.sp?{kin:'유치원(특수학급)',daycare:'어린이집(장애통합·전담)'}[t.k]:{ele:'초등(특수학급 없음)',mid:'중등(특수학급 없음)',high:'고등(특수학급 없음)',kin:'유치원(특수학급 없음)',daycare:'일반 어린이집'}[t.k]}</span><span class="ds">${fmt(t.d)}</span><h5>${esc(t.s.n)}</h5><span></span><p>${esc(t.s.a)}${t.s.tel?' · ☎ '+telA(t.s.tel):''} ${rBtn({x:t.x,y:t.y,n:t.s.n,a:t.s.a})}${t.url?`<a class="xbtn" href="${esc(t.url)}" target="_blank" rel="noopener">카카오맵</a>`:''}<button type="button" class="ibtn" data-n="${esc(t.s.n)}" data-a="${esc(t.s.a)}" data-x="${t.x}" data-y="${t.y}"${t.g===2?` data-g="${t.k}" data-tel="${esc(t.s.tel||'')}"`:''}>정보·급식·일정</button>${OFAV.btn(t.g===2?{n:t.s.n,a:t.s.a,x:t.x,y:t.y,g:t.k,tel:t.s.tel||''}:{n:t.s.n,a:t.s.a,x:t.x,y:t.y})}</p></li>`;const tel=t.o.v.find(v=>/^0\d{1,3}-?\d/.test(v));return `<li data-id="${t.k}-${t.i}"><span class="t" style="color:${CAT[t.k][1]}">${CAT[t.k][0]}</span><span class="ds">${fmt(t.d)}</span><h5>${esc(t.o.nm)}</h5><span></span><p>${esc(t.o.a)}${tel?' · ☎ '+telA(tel):''} ${rBtn({k:t.k,i:t.i})}${iBtns(t.k,t.i,t.o)}</p></li>`}).join('')}</ul>${near.length>shown?`<button class="nmore" id="nmore" type="button">${near.length-shown}곳 더 보기</button>`:''}`:'<p class="nmsg">이 거리 안에는 고른 종류의 기관이 없습니다. 반경을 넓히거나 위에서 종류를 더 골라 보세요.</p>';
- if(GSET.has('kin')||GSET.has('daycare')){const g=P.gk;h+=`<p class="nn">${!g||g.load?'일반 유치원·어린이집을 찾는 중…':g.err?'지금은 일반 유치원·어린이집을 불러오지 못했어요.':`반경 안 일반 유치원·어린이집 ${g.list.length}곳은 카카오 지도 장소 검색 결과예요${g.partial?'(너무 많아 일부만 표시)':''}. 운영 여부는 기관에 확인해 주세요.`}</p>`}
+ if(GSET.has('kin')||GSET.has('daycare')){const g=P.gk;h+=`<p class="nn">${!g||g.load?'일반 유치원·어린이집을 찾는 중…':g.err?'지금은 일반 유치원·어린이집을 불러오지 못했어요.':`반경 안 일반 유치원·어린이집 ${g.list.length}곳은 카카오 지도 장소 검색 결과예요${g.partial?'(너무 많아 일부만 표시)':''}. 운영 여부는 기관에 확인해 주세요.`}</p>`}}
  const ms=Object.entries(missing).filter(([k])=>k!=='core').reduce((a,[,n])=>a+n,0);
 
  res.innerHTML=h;
  const ga=$('gall');if(ga)ga.indeterminate=GSET.size>0&&GSET.size<GKEYS.length;
 }
 const toU=ev=>{const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())};
-svg.addEventListener('click',ev=>{if(!Z)return;const d=ev.target.closest('.nd');if(d){hl(d.dataset.id,true);return}const p=toU(ev);setPoint(p.x,p.y,'지도에서 고른 위치')});
+svg.addEventListener('click',ev=>{if(!Z)return;const d=ev.target.closest('.nd');if(d){hl(d.dataset.id,true);return}const p=toU(ev);SRCH=false;setPoint(p.x,p.y,'지도에서 고른 위치')});
 function hl(id,scroll){svg.querySelectorAll('.nd.hi').forEach(e=>e.classList.remove('hi'));res.querySelectorAll('.il li.hi').forEach(e=>e.classList.remove('hi'));
  const d=svg.querySelector(`.nd[data-id="${id}"]`);if(d){d.classList.add('hi');d.parentNode.appendChild(d)}
  const li=res.querySelector(`.il li[data-id="${id}"]`);if(li){li.classList.add('hi');if(scroll)li.scrollIntoView({block:'nearest',behavior:'smooth'})}}
@@ -827,11 +827,11 @@ async function cands(q){
  const R=out.slice(0,15);if(k||!window.KAKAO_KEY)CQ.set(q,R);return R;
 }
 function pick(c){
- sHide();sN++;nq.value=c.t;
+ SRCH=true;sHide();sN++;nq.value=c.t;
  const ad=/^부산/.test(c.t)?c.t:c.s;if(c.lat!=null){const [x,y]=ll(c.lat,c.lon);setPoint(x,y,c.t,ad)}else setPoint(c.x,c.y,c.t,ad);
 }
 async function search(q){
- await load();if(!Z)return;
+ await load();if(!Z)return;SRCH=true;
  res.innerHTML='<p class="nmsg">찾는 중…</p>';
  const L=await cands(q),a=L.filter(c=>c.kind==='a');
  if(L.length===1||(isAddr(q)&&a.length===1)){pick(L.length===1?L[0]:a[0]);return}
@@ -880,7 +880,7 @@ $('ngeo').addEventListener('click',async()=>{
  await load();if(!Z)return;
  if(!navigator.geolocation){res.innerHTML='<p class="nmsg">이 브라우저에서는 현재 위치를 쓸 수 없습니다.</p>';return}
  res.innerHTML='<p class="nmsg">현재 위치를 확인하는 중…</p>';
- navigator.geolocation.getCurrentPosition(p=>{const [x,y]=ll(p.coords.latitude,p.coords.longitude);setPoint(x,y,'현재 위치')},()=>{res.innerHTML='<p class="nmsg">현재 위치를 가져오지 못했습니다. 위치 권한을 허용하거나 주소를 입력해 주세요.</p>'},{enableHighAccuracy:true,timeout:10000});
+ navigator.geolocation.getCurrentPosition(p=>{const [x,y]=ll(p.coords.latitude,p.coords.longitude);SRCH=false;setPoint(x,y,'현재 위치')},()=>{res.innerHTML='<p class="nmsg">현재 위치를 가져오지 못했습니다. 위치 권한을 허용하거나 주소를 입력해 주세요.</p>'},{enableHighAccuracy:true,timeout:10000});
 });
 
 // ── 길찾기: 출발지(우리 동네 찾기에서 고른 위치 또는 현재 위치) → 기관 ──
