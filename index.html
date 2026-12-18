@@ -178,7 +178,7 @@ aside{background:var(--card);border:1px solid var(--line);border-radius:22px;pad
 .rad span{font-size:14px;color:var(--mute);margin-right:2px}
 .rad button[aria-pressed=true],.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ng{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:900px){.ng{grid-template-columns:minmax(0,1fr)}.nm{position:relative;top:0}}
+@media(max-width:900px){.ng{grid-template-columns:minmax(0,1fr)}.ng .nm{position:relative;top:0}}
 .nm{position:sticky;top:76px;background:radial-gradient(120% 90% at 55% 40%,var(--sea),var(--bg));border:1px solid var(--line);border-radius:22px;overflow:hidden}
 #nmap{display:block;width:100%;height:auto;aspect-ratio:1/1;cursor:crosshair;touch-action:manipulation}
 #nmap .gw{fill:var(--wall);stroke:var(--wall);stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -260,7 +260,7 @@ aside{background:var(--card);border:1px solid var(--line);border-radius:22px;pad
  </div>
  <div class="ng">
   <div class="nm"><svg id="nmap" role="img" aria-label="위치 선택 지도"></svg><div class="nmh" id="nmh">지도를 불러오는 중…</div><div class="nlg" id="nlg"></div></div>
-  <div class="nr" id="nres" aria-live="polite"><p class="nmsg">주소를 입력하거나 왼쪽 지도에서 위치를 눌러 주세요.</p></div>
+  <div class="nr" id="nres" aria-live="polite"><p class="nmsg">주소를 입력하거나 지도에서 위치를 눌러 주세요.</p></div>
  </div>
 </section>
 
@@ -348,10 +348,11 @@ button.rgo{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .fv .fa{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
 .fv .fa .ibtn,.fv .fa .fbtn{margin-left:0}
 .fve{color:var(--mute);font-size:13.5px;margin:0;line-height:1.5}
-@media(max-width:600px){.favp{bottom:64px}.favp:not(.closed){left:12px;width:auto;max-height:60vh}}
+@media(max-width:600px){.favp{bottom:64px}.favp:not(.closed){left:12px;width:auto;max-height:60vh}body{padding-bottom:76px}}
+@media(max-width:400px){.favp.closed .fvw{display:none}.favp.closed .favh{padding:8px 12px}}
 @media print{.favp{display:none}}
 </style>
-<div id="favp" class="favp closed" role="complementary" aria-label="나의 관심 기관"><button id="favh" class="favh" type="button" aria-expanded="false" aria-controls="favb">⭐ 나의 관심 기관 <b id="favn">0</b><span class="favc" aria-hidden="true">▾</span></button><div id="favb" class="favb"></div></div>
+<div id="favp" class="favp closed" role="complementary" aria-label="나의 관심 기관"><button id="favh" class="favh" type="button" aria-expanded="false" aria-controls="favb">⭐ <span class="fvw">나의 </span>관심 기관 <b id="favn">0</b><span class="favc" aria-hidden="true">▾</span></button><div id="favb" class="favb"></div></div>
 <script>
 // 나의 관심 기관: 이 기기(브라우저)에만 저장됩니다.
 window.OFAV=(()=>{
