@@ -332,6 +332,7 @@ button.rgo{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .org h3 .fbtn{float:right;margin:-2px 0 0 8px}
 .sr .sra{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .sr .sra>*{margin:0!important}
+.bd.crs{background:#eef1f5;color:#3b4656;letter-spacing:.5px}
 .fbig{display:inline-flex;align-items:center;gap:6px;border:1px solid #e0a400;background:none;color:var(--ink);border-radius:12px;padding:8px 12px;min-height:44px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .fbig[aria-pressed=true]{background:#ffc53d;color:#3d2a00}
 .tdn{display:flex;align-items:center;gap:8px}
@@ -384,6 +385,10 @@ window.OFAV=(()=>{
  document.addEventListener('click',ev=>{const b=ev.target.closest('.fbtn,.fbig');if(!b)return;ev.preventDefault();ev.stopPropagation();S.toggle(fromDs(b.dataset))},true);
  document.addEventListener('ofav',()=>document.querySelectorAll('.fbtn,.fbig').forEach(b=>{const on=S.has(fromDs(b.dataset));b.setAttribute('aria-pressed',on);if(b.classList.contains('fbtn'))b.textContent=on?'★':'☆';else b.textContent=on?'★ 관심 기관 등록됨':'☆ 관심 기관으로 등록'}));
  return S})();
+</script>
+<script>
+// 특수학교 운영 과정(영아·유·초·중·고·전공과)을 학급 정보에서 뽑아 배지로 보여 줍니다.
+window.crsB=t=>{const L=[['영아','영아'],['유','유'],['초','초'],['중','중'],['고','고'],['전공과','전공']].filter(([k])=>new RegExp('(^|[(·] ?)'+k+' \\d').test(String(t||''))).map(x=>x[1]);return L.length?`<span class="bd crs" title="운영 과정">${L.join('·')}</span>`:''};
 </script>
 <script>
 // 관심 기관(☆) 버튼을 각 기관의 첫 줄(거리 옆·이름 줄 오른쪽)로 옮기고, 길찾기·홈페이지·정보 버튼은 주소 아래 한 줄에 모읍니다.
@@ -819,7 +824,7 @@ function renderRes(){
  if(GSET.has('daycare'))h+=gbl('daycare','일반 어린이집','자료: 어린이집정보공개포털 어린이집 기본정보(2026. 11. 30. 기준)');
  const pos=t=>items.find(x=>x.k===t.k&&x.i===t.i);
  const sp=SEC.core.I.map((o,i)=>({k:'core',o,i})).filter(t=>t.o.v[0]==='특수학교').map(t=>{const q=pos(t);return{...t,d:q?dist(P,q):null}}).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
- if(on.has('core'))h+=wide(sp,'특수학교',o=>`<span class="bd sh">${esc(o.v[1])}</span>`);
+ if(on.has('core'))h+=wide(sp,'특수학교',o=>`<span class="bd sh">${esc(o.v[1])}</span>${crsB(o.v[3])}`);
  const vh=SEC.high.I.map((o,i)=>({k:'high',o,i})).filter(t=>t.o.v[0]!=='일반계고').map(t=>{const q=pos(t);return{...t,d:q?dist(P,q):null}}).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
  if(on.has('high'))h+=wide(vh,'특수학급이 있는 특성화고·특목고',o=>`<span class="bd">${esc(o.v[1])}</span>${o.v[3]?`<span class="bd${o.v[3]!=='공립'?' fd':''}">${esc(o.v[3])}</span>`:''}`,2);
  // 치료지원 제공기관·진로직업 기관: 고른 위치에서 가까운 순으로 5곳, 「더 보기」로 10곳씩 더
@@ -841,7 +846,7 @@ function renderRes(){
   if(k==='kin')return `<span class="bd">${esc(v[1])}</span>${v[2]?`<span class="bd sh">${esc(v[2])}</span>`:''}${pb(v[3])}${kxH(KGD.x[o.nm])}`;
   if(k==='ele'||k==='mid'||k==='high')return `<span class="bd">${esc(v[1])}</span>${v[2]?`<span class="bd sh">${esc(v[2])}</span>`:''}${v[3]&&v[3]!=='공립'?pb(v[3]):''}`;
   if(k==='daycare')return `<span class="bd sh">${esc(v[0])}</span>${pb(v[1])}${dxH(KGD.dx[o.nm])}`;
-  if(k==='core')return v[0]==='특수학교'?`<span class="bd sh">${esc(v[1])}</span>`:'';
+  if(k==='core')return v[0]==='특수학교'?`<span class="bd sh">${esc(v[1])}</span>${crsB(v[3])}`:'';
   if(k==='therapy')return v[1]?`<span class="bd sh">${esc(v[1])}</span>`:'';
   if(k==='career')return v[0]?`<span class="bd">${esc(v[0])}</span>`:'';
   return '';
@@ -1278,6 +1283,7 @@ window.I18N=(()=>{
   [/^숫자는 반경 (\S+) 안 기관 수$/,m=>pick({en:`Numbers = places within ${m[1]}`,zh:`数字为半径${m[1]}内的机构数`,ja:`数字は半径${m[1]}以内の機関数`,vi:`Số = số cơ sở trong ${m[1]}`})],
   [/^특수학급 설치 학교 (\d+)곳 더 보기$/,m=>pick({en:`${m[1]} more schools with special classes`,zh:`再看${m[1]}所设有特殊班的学校`,ja:`特別支援学級のある学校をさらに${m[1]}校`,vi:`Thêm ${m[1]} trường có lớp đặc biệt`})],
   [/^특수학급이 없는 학교 (\d+)곳 보기$/,m=>pick({en:`See ${m[1]} schools without special classes`,zh:`查看${m[1]}所无特殊班的学校`,ja:`特別支援学級のない学校${m[1]}校を見る`,vi:`Xem ${m[1]} trường không có lớp đặc biệt`})],
+  [/^(영아|유|초|중|고|전공)(·(영아|유|초|중|고|전공))*$/,m=>{const T={영아:['Infant','婴','乳児','Trẻ nhỏ'],유:['K','幼','幼','MG'],초:['Elem','小','小','TH'],중:['Mid','初','中','THCS'],고:['High','高','高','THPT'],전공:['Post-sec','专攻','専攻','Sau THPT']};return m[0].split('·').map(x=>pick({en:T[x][0],zh:T[x][1],ja:T[x][2],vi:T[x][3]})).join('·')}],
   [/^특수학급 (\d+)$/,m=>pick({en:`Special classes ${m[1]}`,zh:`特殊班 ${m[1]}`,ja:`特別支援学級 ${m[1]}`,vi:`Lớp đặc biệt ${m[1]}`})],
   [/^약 (.+)$/,m=>pick({en:'about ',zh:'约',ja:'約',vi:'khoảng '})+dur(m[1])],
   [/^직선거리 (\S+)$/,m=>pick({en:`Straight-line ${m[1]}`,zh:`直线距离 ${m[1]}`,ja:`直線距離 ${m[1]}`,vi:`Đường thẳng ${m[1]}`})],
