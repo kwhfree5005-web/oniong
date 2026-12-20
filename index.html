@@ -338,7 +338,7 @@ button.rgo{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .tdn{display:flex;align-items:center;gap:8px}
 .tdn b{flex:1;text-align:center;font-size:15px}
 .tdt{font-size:12px;background:var(--acc2);color:#fff;border-radius:6px;padding:1px 6px;vertical-align:1px}
-.tda{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:44px;height:44px;font-size:16px;cursor:pointer}
+.tda{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;width:44px;height:44px;font-size:16px;cursor:pointer}
 .tda:hover{border-color:var(--acc2);color:var(--acc2)}
 .tdo{border:1px solid var(--acc2);background:none;color:var(--acc2);border-radius:999px;padding:4px 10px;min-height:36px;font-size:13px;font-weight:600;cursor:pointer}
 .td{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-top:6px;font-size:14px}
@@ -1148,7 +1148,7 @@ async function todayOf(lookup,day){
 const evNm=x=>esc(x.EVENT_NM)+(x.SBTR_DD_SC_NM&&x.SBTR_DD_SC_NM!=='해당없음'?` <small>${esc(x.SBTR_DD_SC_NM)}</small>`:'');
 function todayHTML(d){
  const T=ymdKST(),t=d.lookup?addDay(T,d.day||0):T,isT=t===T;
- const head=d.lookup?`<div class="ih tdn"><button type="button" class="tda" data-act="dprev" aria-label="전날">◀</button><b>📅 ${md(t)}${isT?' <span class="tdt">오늘</span>':''}</b><button type="button" class="tda" data-act="dnext" aria-label="다음 날">▶</button>${isT?'':'<button type="button" class="tdo" data-act="dtoday">오늘로</button>'}</div>`:`<h4 class="ih">📅 오늘 ${md(t)}</h4>`;
+ const head=d.lookup?`<div class="ih tdn"><button type="button" class="tda" data-act="dprev" aria-label="전날">◀</button><b>📅 ${md(t)}${isT?' <span class="tdt">오늘</span>':''}</b>${isT?'':'<button type="button" class="tdo" data-act="dtoday">오늘로</button>'}<button type="button" class="tda" data-act="dnext" aria-label="다음 날">▶</button></div>`:`<h4 class="ih">📅 오늘 ${md(t)}</h4>`;
  const W=isT?'오늘의':'이 날의';
  if(!d.lookup){
   const gu=(String(d.a||'').match(/([가-힣]+(구|군))/)||[])[1]||'';
