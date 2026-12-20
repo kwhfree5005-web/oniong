@@ -598,7 +598,7 @@ const CAT={core:['특수학교·센터','#ff5b45'],kin:['유치원','#e08a00'],e
 const RADS=[1000,2000,3000,5000,10000];
 const svg=$('nmap'),res=$('nres'),hint=$('nmh');
 const GKEYS=['daycare','kin','ele','mid','high'],GLAB={daycare:'일반 어린이집',kin:'유치원(특수학급 없음)',ele:'초등학교(특수학급 없음)',mid:'중학교(특수학급 없음)',high:'고등학교(특수학급 없음)'};
-let GSET=(()=>{try{const v=JSON.parse(localStorage.getItem('oniong.nearGenSet'));if(Array.isArray(v))return new Set(v.filter(k=>GKEYS.includes(k)));if(localStorage.getItem('oniong.nearGen')==='1')return new Set(GKEYS)}catch(e){}return new Set()})(),GEN=false,Z=null,items=[],missing={},P=null,R=1000,on=(()=>{try{const v=JSON.parse(localStorage.getItem('oniong.nearOn'));if(Array.isArray(v))return new Set(v.filter(k=>k in CAT))}catch(e){}return new Set(Object.keys(CAT))})(),shown=60,VB0,kakaoP=null,SRCH=false;
+let GSET=new Set(),GEN=false,Z=null,items=[],missing={},P=null,R=1000,on=new Set(Object.keys(CAT)),shown=60,VB0,kakaoP=null,SRCH=false;
 const fmt=m=>m<1000?Math.round(m/10)*10+'m':m%1000===0?m/1000+'km':(m/1000).toFixed(1)+'km';
 $('nrad').insertAdjacentHTML('beforeend',RADS.map(r=>`<button type="button" data-r="${r}" aria-pressed="${r===R}">${fmt(r)}</button>`).join(''));
 $('nlg').innerHTML=Object.values(CAT).map(([n,c])=>`<span><i style="background:${c}"></i>${n}</span>`).join('')+'<span><i style="background:#7b8a91"></i>일반 학교·유치원·어린이집</span><span><i style="background:none;border:2px solid var(--acc);border-radius:2px"></i>초등 통학구역</span><span><i style="background:none;border:2px dashed var(--acc2);border-radius:2px"></i>중학교 학교군</span>';
@@ -824,17 +824,17 @@ function hl(id,scroll){svg.querySelectorAll('.nd.hi').forEach(e=>e.classList.rem
  const d=svg.querySelector(`.nd[data-id="${id}"]`);if(d){d.classList.add('hi');d.parentNode.appendChild(d)}
  const li=res.querySelector(`.il li[data-id="${id}"]`);if(li){li.classList.add('hi');if(scroll)li.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 const FLN={core:'특수학교·센터',kin:'유치원',ele:'초등학교',mid:'중학교',high:'고등학교',daycare:'어린이집',therapy:'치료지원 제공기관',career:'진로·직업 기관'};
-const saveOn=()=>{try{localStorage.setItem('oniong.nearOn',JSON.stringify([...on]))}catch(e){}};
-res.addEventListener('change',ev=>{if(ev.target.id==='gall'){GSET=ev.target.checked?new Set(GKEYS):new Set();try{localStorage.setItem('oniong.nearGenSet',JSON.stringify([...GSET]))}catch(e){}shown=60;compute();$('gall')?.focus();return}
- if(ev.target.classList.contains('gck')){const v=ev.target.value;ev.target.checked?GSET.add(v):GSET.delete(v);try{localStorage.setItem('oniong.nearGenSet',JSON.stringify([...GSET]))}catch(e){}shown=60;compute();res.querySelector(`.gck[value="${v}"]`)?.focus();return}const c=ev.target.closest('#nflt input');if(!c)return;c.checked?on.add(c.value):on.delete(c.value);saveOn();shown=60;draw();renderRes();res.querySelector(`#nflt input[value="${c.value}"]`)?.focus()});
+const saveOn=()=>{};
+res.addEventListener('change',ev=>{if(ev.target.id==='gall'){GSET=ev.target.checked?new Set(GKEYS):new Set();shown=60;compute();$('gall')?.focus();return}
+ if(ev.target.classList.contains('gck')){const v=ev.target.value;ev.target.checked?GSET.add(v):GSET.delete(v);shown=60;compute();res.querySelector(`.gck[value="${v}"]`)?.focus();return}const c=ev.target.closest('#nflt input');if(!c)return;c.checked?on.add(c.value):on.delete(c.value);saveOn();shown=60;draw();renderRes();res.querySelector(`#nflt input[value="${c.value}"]`)?.focus()});
 res.addEventListener('click',ev=>{
  const pk=ev.target.closest('.pk');if(pk){pick(lastC[+pk.dataset.i]);return}
- const al=ev.target.closest('#nflt [data-all]');if(al){on=al.dataset.all==='1'?new Set(Object.keys(CAT)):new Set();GSET=al.dataset.all==='1'?new Set(GKEYS):new Set();try{localStorage.setItem('oniong.nearGenSet',JSON.stringify([...GSET]))}catch(e){}saveOn();shown=60;compute();res.querySelector(`#nflt [data-all="${al.dataset.all}"]`)?.focus();return}
+ const al=ev.target.closest('#nflt [data-all]');if(al){on=al.dataset.all==='1'?new Set(Object.keys(CAT)):new Set();GSET=al.dataset.all==='1'?new Set(GKEYS):new Set();saveOn();shown=60;compute();res.querySelector(`#nflt [data-all="${al.dataset.all}"]`)?.focus();return}
  const mo=ev.target.closest('[data-more]');if(mo&&P){const k=mo.dataset.more;P.more[k]=(P.more[k]||(k==='career'?2:5))+10;renderRes();(res.querySelector(`[data-more="${k}"]`)||res.querySelectorAll(`.zb`)[0])?.focus?.();return}
  if(ev.target.closest('#nmore')){shown+=60;renderRes();return}
  const li=ev.target.closest('.il li');if(li)hl(li.dataset.id,false);
 });
-$('nrad').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;R=+b.dataset.r;$('nrad').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(P){shown=60;compute()}});
+$('nrad').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;R=+b.dataset.r;$('nrad').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(P){on=new Set(Object.keys(CAT));GSET=new Set();P.more={};shown=60;compute()}});
 function kakao(){
  if(kakaoP)return kakaoP;
  const key=window.KAKAO_KEY;
