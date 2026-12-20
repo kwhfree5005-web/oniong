@@ -332,7 +332,7 @@ button.rgo{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .org h3 .fbtn{float:right;margin:-2px 0 0 8px}
 .sr .sra{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .sr .sra>*{margin:0!important}
-.bd.crs{background:#eef1f5;color:#3b4656;letter-spacing:.5px}
+.sr .spc{grid-column:1/-1;margin-top:0}
 .fbig{display:inline-flex;align-items:center;gap:6px;border:1px solid #e0a400;background:none;color:var(--ink);border-radius:12px;padding:8px 12px;min-height:44px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .fbig[aria-pressed=true]{background:#ffc53d;color:#3d2a00}
 .tdn{display:flex;align-items:center;gap:8px}
@@ -387,12 +387,15 @@ window.OFAV=(()=>{
  return S})();
 </script>
 <script>
-// 특수학교 운영 과정(영아·유·초·중·고·전공과)을 학급 정보에서 뽑아 배지로 보여 줍니다.
-window.crsB=t=>{const L=[['영아','영아'],['유','유'],['초','초'],['중','중'],['고','고'],['전공과','전공']].filter(([k])=>new RegExp('(^|[(·] ?)'+k+' \\d').test(String(t||''))).map(x=>x[1]);return L.length?`<span class="bd crs" title="운영 과정">${L.join('·')}</span>`:''};
 </script>
 <script>
-// 관심 기관(☆) 버튼을 각 기관의 첫 줄(거리 옆·이름 줄 오른쪽)로 옮기고, 길찾기·홈페이지·정보 버튼은 주소 아래 한 줄에 모읍니다.
-(()=>{const mv=r=>{r.querySelectorAll('.sr .sub .fbtn').forEach(b=>{const d=b.closest('.sr').querySelector(':scope>.ds');if(d)d.appendChild(b)});r.querySelectorAll('.sr>.sub').forEach(u=>{const bs=[...u.children].filter(c=>c.matches('button,a.xbtn')&&!c.closest('.sra'));if(!bs.length)return;let w=u.querySelector(':scope>.sra');if(!w){w=document.createElement('div');w.className='sra';u.appendChild(w)}bs.forEach(c=>w.appendChild(c))});r.querySelectorAll('.org .ra .fbtn').forEach(b=>{const h=b.closest('.org').querySelector('h3');if(h)h.prepend(b)})};
+// 우리 동네 찾기 목록: 관심 기관(☆) 버튼은 첫 줄(거리 옆)로, 길찾기·홈페이지·정보 버튼은 주소 아래 한 줄로 모으고,
+// 각 기관에 구·군별 목록 카드와 같은 정보 칩을 붙입니다.
+(()=>{let _sd;const SD=()=>_sd||(_sd=Object.fromEntries(JSON.parse(document.getElementById('data').textContent).S.map(x=>[x.k,x])));
+ const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ // 구·군별 목록 카드(card)와 같은 규칙으로 칩을 만듭니다.
+ const chipsOf=(sec,o)=>{const tel=sec.f.findIndex(f=>f.startsWith('☎'));return o.v.map((v,i)=>{if(i===tel||v==null||v==='')return '';if(sec.k==='therapy'&&sec.f[i]==='업종')return String(v).split(/[,·/]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span>${E(x)}</span>`).join('');if(sec.k==='career'&&sec.f[i]==='프로그램')return String(v).split(', ').map(x=>`<span>${E(x)}</span>`).join('');return `<span class="${/학급/.test(sec.f[i])?'n':sec.f[i]==='설립'&&!/^공립/.test(v)?'fd':''}">${E(v)}</span>`}).join('')};
+ const mv=r=>{r.querySelectorAll('.sr .sub .fbtn').forEach(b=>{const d=b.closest('.sr').querySelector(':scope>.ds');if(d)d.appendChild(b)});r.querySelectorAll('.sr').forEach(sr=>{if(sr.dataset.ch)return;sr.dataset.ch=1;const b=sr.querySelector('[data-k][data-i]');const sec=b&&SD()[b.dataset.k],o=sec&&sec.I[+b.dataset.i];if(!o)return;const ch=chipsOf(sec,o);if(!ch)return;const d=document.createElement('div');d.className='chips spc';d.innerHTML=ch;const tx=new Set([...d.children].map(x=>x.textContent.trim()));sr.querySelectorAll(':scope>span:first-child .bd').forEach(x=>{if(tx.has(x.textContent.trim()))x.remove()});const ds=sr.querySelector(':scope>.ds');(ds||sr.firstElementChild).after(d)});r.querySelectorAll('.sr>.sub').forEach(u=>{const bs=[...u.children].filter(c=>c.matches('button,a.xbtn')&&!c.closest('.sra'));if(!bs.length)return;let w=u.querySelector(':scope>.sra');if(!w){w=document.createElement('div');w.className='sra';u.appendChild(w)}bs.forEach(c=>w.appendChild(c))});r.querySelectorAll('.org .ra .fbtn').forEach(b=>{const h=b.closest('.org').querySelector('h3');if(h)h.prepend(b)})};
  const go=()=>{mv(document);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('.sr')||n.querySelector('.fbtn,.sr'))){mv(document);return}}).observe(document.body,{childList:true,subtree:true})};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();
 </script>
@@ -437,9 +440,9 @@ const iBtns0=(k,i,o)=>{const sch=k==='ele'||k==='mid'||k==='high'||(k==='core'&&
  if(sch||/병설유$/.test(o.nm))return ib('홈페이지')+ib('공식 정보');
  if(k==='kin'){const u=window.khp?window.khp(o.nm,o.a):'';return (u?xa(u,'홈페이지'):cafe)+ib('공식 정보')}
  if(k==='daycare')return cafe+ib('공식 정보');
- if(k==='core')return o.v[0]==='교육청'?xa('https://www.pen.go.kr/','홈페이지'):xa('https://search.naver.com/search.naver?query='+encodeURIComponent(o.nm),'홈페이지 찾기');
+ if(k==='core')return o.v[0]==='교육청'?xa('https://www.pen.go.kr/','홈페이지'):xa('https://www.pen.go.kr/main/cm/cntnts/cntntsView.do?mi=31561&cntntsId=408','홈페이지');
  return cafe;};
-const iBtns=(k,i,o)=>{let s=iBtns0(k,i,o).replace(/>공식 정보</g,'>정보·급식·일정<');if(!s.includes('class="ibtn"'))s+=`<button type="button" class="ibtn" data-k="${esc(k)}" data-i="${i}">정보·급식·일정</button>`;return s+OFAV.btn({k,i,n:o.nm})};
+const iBtns=(k,i,o)=>{let s=iBtns0(k,i,o).replace(/>공식 정보</g,'>정보·급식·일정<');if(!s.includes('class="ibtn"')&&!(k==='core'&&o.v[0]!=='특수학교'))s+=`<button type="button" class="ibtn" data-k="${esc(k)}" data-i="${i}">정보·급식·일정</button>`;return s+OFAV.btn({k,i,n:o.nm})};
 const rBtn=d=>`<button type="button" class="rbtn" ${Object.entries(d).map(([k,v])=>`data-${k}="${esc(v??'')}"`).join(' ')}>길찾기</button>`;
 const $=id=>document.getElementById(id);
 const svg=$('map'),tip=$('tip'),list=$('list'),bars=$('bars'),q=$('q'),tabs=$('tabs');
@@ -618,9 +621,9 @@ const iBtns0=(k,i,o)=>{const sch=k==='ele'||k==='mid'||k==='high'||(k==='core'&&
  if(sch||/병설유$/.test(o.nm))return ib('홈페이지')+ib('공식 정보');
  if(k==='kin'){const u=window.khp?window.khp(o.nm,o.a):'';return (u?xa(u,'홈페이지'):cafe)+ib('공식 정보')}
  if(k==='daycare')return cafe+ib('공식 정보');
- if(k==='core')return o.v[0]==='교육청'?xa('https://www.pen.go.kr/','홈페이지'):xa('https://search.naver.com/search.naver?query='+encodeURIComponent(o.nm),'홈페이지 찾기');
+ if(k==='core')return o.v[0]==='교육청'?xa('https://www.pen.go.kr/','홈페이지'):xa('https://www.pen.go.kr/main/cm/cntnts/cntntsView.do?mi=31561&cntntsId=408','홈페이지');
  return cafe;};
-const iBtns=(k,i,o)=>{let s=iBtns0(k,i,o).replace(/>공식 정보</g,'>정보·급식·일정<');if(!s.includes('class="ibtn"'))s+=`<button type="button" class="ibtn" data-k="${esc(k)}" data-i="${i}">정보·급식·일정</button>`;return s+OFAV.btn({k,i,n:o.nm})};
+const iBtns=(k,i,o)=>{let s=iBtns0(k,i,o).replace(/>공식 정보</g,'>정보·급식·일정<');if(!s.includes('class="ibtn"')&&!(k==='core'&&o.v[0]!=='특수학교'))s+=`<button type="button" class="ibtn" data-k="${esc(k)}" data-i="${i}">정보·급식·일정</button>`;return s+OFAV.btn({k,i,n:o.nm})};
 const rBtn=d=>`<button type="button" class="rbtn" ${Object.entries(d).map(([k,v])=>`data-${k}="${esc(v??'')}"`).join(' ')}>길찾기</button>`;
 const D=JSON.parse($('data').textContent),SEC=Object.fromEntries(D.S.map(s=>[s.k,s]));
 const CAT={core:['특수학교·센터','#ff5b45'],kin:['유치원','#e08a00'],ele:['초등','#0b6e8a'],mid:['중등','#2f7fd1'],high:['고등','#6b4fc9'],daycare:['장애어린이집','#2a9d63'],therapy:['치료지원','#c2417b'],career:['진로직업','#8a6a2e']};
@@ -824,7 +827,7 @@ function renderRes(){
  if(GSET.has('daycare'))h+=gbl('daycare','일반 어린이집','자료: 어린이집정보공개포털 어린이집 기본정보(2026. 11. 30. 기준)');
  const pos=t=>items.find(x=>x.k===t.k&&x.i===t.i);
  const sp=SEC.core.I.map((o,i)=>({k:'core',o,i})).filter(t=>t.o.v[0]==='특수학교').map(t=>{const q=pos(t);return{...t,d:q?dist(P,q):null}}).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
- if(on.has('core'))h+=wide(sp,'특수학교',o=>`<span class="bd sh">${esc(o.v[1])}</span>${crsB(o.v[3])}`);
+ if(on.has('core'))h+=wide(sp,'특수학교',()=>'');
  const vh=SEC.high.I.map((o,i)=>({k:'high',o,i})).filter(t=>t.o.v[0]!=='일반계고').map(t=>{const q=pos(t);return{...t,d:q?dist(P,q):null}}).sort((a,b)=>(a.d??1e12)-(b.d??1e12));
  if(on.has('high'))h+=wide(vh,'특수학급이 있는 특성화고·특목고',o=>`<span class="bd">${esc(o.v[1])}</span>${o.v[3]?`<span class="bd${o.v[3]!=='공립'?' fd':''}">${esc(o.v[3])}</span>`:''}`,2);
  // 치료지원 제공기관·진로직업 기관: 고른 위치에서 가까운 순으로 5곳, 「더 보기」로 10곳씩 더
@@ -846,7 +849,7 @@ function renderRes(){
   if(k==='kin')return `<span class="bd">${esc(v[1])}</span>${v[2]?`<span class="bd sh">${esc(v[2])}</span>`:''}${pb(v[3])}${kxH(KGD.x[o.nm])}`;
   if(k==='ele'||k==='mid'||k==='high')return `<span class="bd">${esc(v[1])}</span>${v[2]?`<span class="bd sh">${esc(v[2])}</span>`:''}${v[3]&&v[3]!=='공립'?pb(v[3]):''}`;
   if(k==='daycare')return `<span class="bd sh">${esc(v[0])}</span>${pb(v[1])}${dxH(KGD.dx[o.nm])}`;
-  if(k==='core')return v[0]==='특수학교'?`<span class="bd sh">${esc(v[1])}</span>${crsB(v[3])}`:'';
+  if(k==='core')return '';
   if(k==='therapy')return v[1]?`<span class="bd sh">${esc(v[1])}</span>`:'';
   if(k==='career')return v[0]?`<span class="bd">${esc(v[0])}</span>`:'';
   return '';
@@ -1212,7 +1215,7 @@ rt.addEventListener('click',ev=>{const a=ev.target.closest('[data-act="route"]')
   const ds=L.map(f=>({f,d:mkD(f.k?{k:f.k,i:f.i,n:f.n}:{n:f.n,a:f.a,x:f.x,y:f.y,g:f.g,tel:f.tel})}));
   fb.innerHTML=ds.map(({f,d})=>{
    if(!d)return `<div class="fv"><div class="ft"><b>${esc(f.n)}</b></div><div class="fl">기관 목록이 바뀌어 찾을 수 없어요.</div><div class="fa">${OFAV.btn(f)}</div></div>`;
-   const c=d.k?CAT[d.k]:d.gen?[d.gen==='kin'?'유치원':'어린이집',CAT[d.gen][1]]:['학교','#0b6e8a'],info=d.k!=null?`<button type="button" class="ibtn" data-k="${esc(d.k)}" data-i="${d.i}">정보·급식·일정</button>`:`<button type="button" class="ibtn" data-n="${esc(d.n)}" data-a="${esc(d.a)}" data-x="${d.x??''}" data-y="${d.y??''}"${d.gen?` data-g="${d.gen}" data-tel="${esc(d.tel)}"`:''}>정보·급식·일정</button>`;
+   const c=d.k?CAT[d.k]:d.gen?[d.gen==='kin'?'유치원':'어린이집',CAT[d.gen][1]]:['학교','#0b6e8a'],info=d.k==='core'&&!/학교$/.test(d.n)?'':d.k!=null?`<button type="button" class="ibtn" data-k="${esc(d.k)}" data-i="${d.i}">정보·급식·일정</button>`:`<button type="button" class="ibtn" data-n="${esc(d.n)}" data-a="${esc(d.a)}" data-x="${d.x??''}" data-y="${d.y??''}"${d.gen?` data-g="${d.gen}" data-tel="${esc(d.tel)}"`:''}>정보·급식·일정</button>`;
    const rt=d.k!=null?rBtn({k:d.k,i:d.i}):rBtn({x:d.x??'',y:d.y??'',n:d.n,a:d.a});
    return `<div class="fv"><div class="ft"><b>${esc(d.n)}</b><span class="fk" style="color:${c[1]}">${esc(c[0])}</span></div>${d.tel?`<div class="fl">☎ ${telA(d.tel)}</div>`:''}${line(d)}<div class="fa">${info}${rt}${OFAV.btn(f)}</div></div>`;
   }).join('');
@@ -1283,7 +1286,6 @@ window.I18N=(()=>{
   [/^숫자는 반경 (\S+) 안 기관 수$/,m=>pick({en:`Numbers = places within ${m[1]}`,zh:`数字为半径${m[1]}内的机构数`,ja:`数字は半径${m[1]}以内の機関数`,vi:`Số = số cơ sở trong ${m[1]}`})],
   [/^특수학급 설치 학교 (\d+)곳 더 보기$/,m=>pick({en:`${m[1]} more schools with special classes`,zh:`再看${m[1]}所设有特殊班的学校`,ja:`特別支援学級のある学校をさらに${m[1]}校`,vi:`Thêm ${m[1]} trường có lớp đặc biệt`})],
   [/^특수학급이 없는 학교 (\d+)곳 보기$/,m=>pick({en:`See ${m[1]} schools without special classes`,zh:`查看${m[1]}所无特殊班的学校`,ja:`特別支援学級のない学校${m[1]}校を見る`,vi:`Xem ${m[1]} trường không có lớp đặc biệt`})],
-  [/^(영아|유|초|중|고|전공)(·(영아|유|초|중|고|전공))*$/,m=>{const T={영아:['Infant','婴','乳児','Trẻ nhỏ'],유:['K','幼','幼','MG'],초:['Elem','小','小','TH'],중:['Mid','初','中','THCS'],고:['High','高','高','THPT'],전공:['Post-sec','专攻','専攻','Sau THPT']};return m[0].split('·').map(x=>pick({en:T[x][0],zh:T[x][1],ja:T[x][2],vi:T[x][3]})).join('·')}],
   [/^특수학급 (\d+)$/,m=>pick({en:`Special classes ${m[1]}`,zh:`特殊班 ${m[1]}`,ja:`特別支援学級 ${m[1]}`,vi:`Lớp đặc biệt ${m[1]}`})],
   [/^약 (.+)$/,m=>pick({en:'about ',zh:'约',ja:'約',vi:'khoảng '})+dur(m[1])],
   [/^직선거리 (\S+)$/,m=>pick({en:`Straight-line ${m[1]}`,zh:`直线距离 ${m[1]}`,ja:`直線距離 ${m[1]}`,vi:`Đường thẳng ${m[1]}`})],
