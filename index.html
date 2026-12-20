@@ -331,6 +331,17 @@ button.rgo{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .sr .ds{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
 .sr .ds .fbtn,.org h3 .fbtn{margin-left:0;min-height:28px;min-width:30px;padding:0 7px;font-size:15px}
 .org h3 .fbtn{float:right;margin:-2px 0 0 8px}
+.nmr{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px;row-gap:4px;grid-column:1/-1;min-width:0}
+.sr>.nmr{grid-column:auto}
+.sr>.ds{align-self:start}
+.org{position:relative}
+.org>.nmr{padding-right:42px}
+.org h3 .fbtn{position:absolute;right:10px;top:8px;float:none!important;margin:0!important}
+
+.nmr>h5,.nmr>h3,.nmr>b{flex:0 1 auto;min-width:0}
+.nmr>.chips,.nmr>.spc{margin-top:0!important;flex:0 0 auto;max-width:100%}
+.sr .nmr .bd{margin-left:0}
+.org>.nmr{margin-bottom:2px}
 .sra{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .sra>*{margin:0!important}
 .il li .ds{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
@@ -413,7 +424,11 @@ window.OFAV=(()=>{
   // 자료의 기관 이름에 남아 있는 '&amp;'를 '&'로 보여 줌
   r.querySelectorAll('.il li h5,.sr b,.org h3,.fv .ft b').forEach(e=>e.childNodes.forEach(t=>{if(t.nodeType===3&&t.data.includes('&amp;'))t.data=t.data.replaceAll('&amp;','&')}));
   // 길찾기·홈페이지·정보 버튼 → 주소 아래 한 줄
-  r.querySelectorAll('.sr>.sub,.il li>p').forEach(pack)};
+  r.querySelectorAll('.sr>.sub,.il li>p').forEach(pack);
+  // 정보 칩을 기관 이름 옆으로: 자리가 모자라면 칩 묶음째 다음 줄로 넘어감(flex-wrap)
+  r.querySelectorAll('.il li[data-id]').forEach(li=>{if(li.querySelector(':scope>.nmr'))return;const h=li.querySelector(':scope>h5'),c=li.querySelector(':scope>.spc');if(!h)return;const w=document.createElement('div');w.className='nmr';h.before(w);w.appendChild(h);if(c)w.appendChild(c)});
+  r.querySelectorAll('.sr').forEach(sr=>{const f=sr.querySelector(':scope>span:first-child'),c=sr.querySelector(':scope>.spc');if(!f||!c)return;f.classList.add('nmr');f.appendChild(c)});
+  r.querySelectorAll('.org').forEach(o=>{if(o.querySelector(':scope>.nmr'))return;const h=o.querySelector(':scope>h3'),c=o.querySelector(':scope>.chips');if(!h||!c)return;const w=document.createElement('div');w.className='nmr';h.before(w);w.appendChild(h);w.appendChild(c)})};
  const go=()=>{mv(document);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('.sr')||n.querySelector('.fbtn,.sr'))){mv(document);return}}).observe(document.body,{childList:true,subtree:true})};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();
 </script>
