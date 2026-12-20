@@ -886,7 +886,7 @@ function renderRes(){
  // 반경 목록도 위 검색 결과와 같은 배지·통학차량·급식 정보를 보여 줍니다.
  const pb=v=>v?`<span class="bd${/^(공립|국공립)/.test(v)?'':' fd'}">${esc(v)}</span>`:'';
  const BDG=t=>{
-  if(t.g){const s=t.s;return pb(s.t)+(t.k==='kin'&&window.jwg&&window.jwg(s.n)?'<span class="bd sh">전임원감</span>':'')+(s.kx?kxH(s.kx):s.dx?dxH(s.dx):'')}
+  if(t.g){const s=t.s;return pb(/^(ele|mid|high)$/.test(t.k)?(s.f||(window.__getFd?window.__getFd(s):'')):s.t)+(t.k==='kin'&&window.jwg&&window.jwg(s.n)?'<span class="bd sh">전임원감</span>':'')+(s.kx?kxH(s.kx):s.dx?dxH(s.dx):'')}
   const o=t.o,v=o.v,k=t.k;
   if(k==='kin')return `<span class="bd">${esc(v[1])}</span>${v[2]?`<span class="bd sh">${esc(v[2])}</span>`:''}${pb(v[3])}${kxH(KGD.x[o.nm])}`;
   if(k==='ele'||k==='mid'||k==='high')return `<span class="bd">${esc(v[1])}</span>${v[2]?`<span class="bd sh">${esc(v[2])}</span>`:''}${v[3]&&v[3]!=='공립'?pb(v[3]):''}`;
