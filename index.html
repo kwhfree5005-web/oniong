@@ -330,8 +330,11 @@ button.rgo{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .sr .ds{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
 .sr .ds .fbtn,.org h3 .fbtn{margin-left:0;min-height:28px;min-width:30px;padding:0 7px;font-size:15px}
 .org h3 .fbtn{float:right;margin:-2px 0 0 8px}
-.sr .sra{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
-.sr .sra>*{margin:0!important}
+.sra{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.sra>*{margin:0!important}
+.il li .ds{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
+.il li .ds .fbtn{margin-left:0;min-height:28px;min-width:30px;padding:0 7px;font-size:15px;font-weight:400}
+.il li .spc{grid-column:1/-1;margin-top:3px}
 .sr .spc{grid-column:1/-1;margin-top:0}
 .fbig{display:inline-flex;align-items:center;gap:6px;border:1px solid #e0a400;background:none;color:var(--ink);border-radius:12px;padding:8px 12px;min-height:44px;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .fbig[aria-pressed=true]{background:#ffc53d;color:#3d2a00}
@@ -395,7 +398,21 @@ window.OFAV=(()=>{
  const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  // 구·군별 목록 카드(card)와 같은 규칙으로 칩을 만듭니다.
  const chipsOf=(sec,o)=>{const tel=sec.f.findIndex(f=>f.startsWith('☎'));return o.v.map((v,i)=>{if(i===tel||v==null||v==='')return '';if(sec.k==='therapy'&&sec.f[i]==='업종')return String(v).split(/[,·/]/).map(x=>x.trim()).filter(Boolean).map(x=>`<span>${E(x)}</span>`).join('');if(sec.k==='career'&&sec.f[i]==='프로그램')return String(v).split(', ').map(x=>`<span>${E(x)}</span>`).join('');return `<span class="${/학급/.test(sec.f[i])?'n':sec.f[i]==='설립'&&!/^공립/.test(v)?'fd':''}">${E(v)}</span>`}).join('')};
- const mv=r=>{r.querySelectorAll('.sr .sub .fbtn').forEach(b=>{const d=b.closest('.sr').querySelector(':scope>.ds');if(d)d.appendChild(b)});r.querySelectorAll('.sr').forEach(sr=>{if(sr.dataset.ch)return;sr.dataset.ch=1;const b=sr.querySelector('[data-k][data-i]');const sec=b&&SD()[b.dataset.k],o=sec&&sec.I[+b.dataset.i];if(!o)return;const ch=chipsOf(sec,o);if(!ch)return;const d=document.createElement('div');d.className='chips spc';d.innerHTML=ch;const tx=new Set([...d.children].map(x=>x.textContent.trim()));sr.querySelectorAll(':scope>span:first-child .bd').forEach(x=>{if(tx.has(x.textContent.trim()))x.remove()});const ds=sr.querySelector(':scope>.ds');(ds||sr.firstElementChild).after(d)});r.querySelectorAll('.sr>.sub').forEach(u=>{const bs=[...u.children].filter(c=>c.matches('button,a.xbtn')&&!c.closest('.sra'));if(!bs.length)return;let w=u.querySelector(':scope>.sra');if(!w){w=document.createElement('div');w.className='sra';u.appendChild(w)}bs.forEach(c=>w.appendChild(c))});r.querySelectorAll('.org .ra .fbtn').forEach(b=>{const h=b.closest('.org').querySelector('h3');if(h)h.prepend(b)})};
+ const mkC=(sec,o)=>{const ch=chipsOf(sec,o);if(!ch)return null;const d=document.createElement('div');d.className='chips spc';d.innerHTML=ch;return d};
+ const dedupe=(box,d)=>{const tx=new Set([...d.children].map(x=>x.textContent.trim()));box&&box.querySelectorAll('.bd').forEach(x=>{const t=x.textContent.trim();if(tx.has(t)||t.split(/[,·/]/).map(y=>y.trim()).filter(Boolean).every(y=>tx.has(y)))x.remove()})};
+ const pack=u=>{const bs=[...u.children].filter(c=>c.matches('button,a.xbtn')&&!c.closest('.sra'));if(!bs.length)return;let w=u.querySelector(':scope>.sra');if(!w){w=document.createElement('span');w.className='sra';u.appendChild(w)}bs.forEach(c=>w.appendChild(c))};
+ const mv=r=>{
+  // ☆ → 첫 줄 거리 옆
+  r.querySelectorAll('.sr .sub .fbtn').forEach(b=>{const d=b.closest('.sr').querySelector(':scope>.ds');if(d)d.appendChild(b)});
+  r.querySelectorAll('.il li>p .fbtn').forEach(b=>{const d=b.closest('li').querySelector(':scope>.ds');if(d)d.appendChild(b)});
+  r.querySelectorAll('.org .ra .fbtn').forEach(b=>{const h=b.closest('.org').querySelector('h3');if(h)h.prepend(b)});
+  // 정보 칩(구·군별 목록 카드와 같은 내용)
+  r.querySelectorAll('.sr').forEach(sr=>{if(sr.dataset.ch)return;sr.dataset.ch=1;const b=sr.querySelector('[data-k][data-i]');const sec=b&&SD()[b.dataset.k],o=sec&&sec.I[+b.dataset.i];if(!o)return;const d=mkC(sec,o);if(!d)return;dedupe(sr.querySelector(':scope>span:first-child'),d);const ds=sr.querySelector(':scope>.ds');(ds||sr.firstElementChild).after(d)});
+  r.querySelectorAll('.il li[data-id]').forEach(li=>{if(li.dataset.ch)return;li.dataset.ch=1;const m=/^([a-z]+)-(\d+)$/.exec(li.dataset.id);const sec=m&&SD()[m[1]],o=sec&&sec.I[+m[2]];if(!o)return;const d=mkC(sec,o);if(!d)return;const h=li.querySelector(':scope>h5');dedupe(h,d);(h&&h.nextElementSibling&&h.nextElementSibling.tagName==='SPAN'?h.nextElementSibling:h||li.lastElementChild).after(d)});
+  // 자료의 기관 이름에 남아 있는 '&amp;'를 '&'로 보여 줌
+  r.querySelectorAll('.il li h5,.sr b,.org h3,.fv .ft b').forEach(e=>e.childNodes.forEach(t=>{if(t.nodeType===3&&t.data.includes('&amp;'))t.data=t.data.replaceAll('&amp;','&')}));
+  // 길찾기·홈페이지·정보 버튼 → 주소 아래 한 줄
+  r.querySelectorAll('.sr>.sub,.il li>p').forEach(pack)};
  const go=()=>{mv(document);new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes)if(n.nodeType===1&&(n.matches('.sr')||n.querySelector('.fbtn,.sr'))){mv(document);return}}).observe(document.body,{childList:true,subtree:true})};
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();
 </script>
