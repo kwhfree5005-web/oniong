@@ -342,6 +342,7 @@ button.rgo{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:14px}
 .nmr>.chips,.nmr>.spc{margin-top:0!important;flex:0 0 auto;max-width:100%}
 .sr .nmr .bd{margin-left:0}
 .org>.nmr{margin-bottom:2px}
+.xbtn[hidden]{display:none!important}
 .sra{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .sra>*{margin:0!important}
 .il li .ds{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}
@@ -807,7 +808,7 @@ function compute(){
 function srow(s,k,extra){
  const o=s.si!=null&&SEC[k]?.I[s.si];
  const b=o?`<span class="bd">${esc(o.v[1])}</span>${o.v[2]?`<span class="bd sh">${esc(o.v[2])}</span>`:''}${o.v[3]&&o.v[3]!=='공립'?`<span class="bd${/^공립/.test(o.v[3])?'':' fd'}">${esc(o.v[3])}</span>`:''}`:'<span class="bd no">특수학급 없음</span>';
- return `<div class="sr"><span><b>${esc(s.n)}</b>${b}${extra||''}</span><span class="ds">${fmt(s.d)}</span><span class="sub">${esc(s.a)}${o?' · ☎ '+telA(o.v[o.v.length-1]):''} ${rBtn({x:s.x,y:s.y,n:s.n,a:s.a})}${o?iBtns(k,s.si,o):`<button type="button" class="ibtn" data-n="${esc(s.n)}" data-a="${esc(s.a)}" data-x="${s.x}" data-y="${s.y}">정보·급식·일정</button>`+OFAV.btn({n:s.n,a:s.a,x:s.x,y:s.y})}</span></div>`;
+ return `<div class="sr"><span><b>${esc(s.n)}</b>${b}${extra||''}</span><span class="ds">${fmt(s.d)}</span><span class="sub">${esc(s.a)}${o?' · ☎ '+telA(o.v[o.v.length-1]):`<span class="gtel" data-n="${esc(s.n)}"></span>`} ${rBtn({x:s.x,y:s.y,n:s.n,a:s.a})}${o?'':`<a class="xbtn ghp" data-n="${esc(s.n)}" target="_blank" rel="noopener" hidden>홈페이지</a>`}${o?iBtns(k,s.si,o):`<button type="button" class="ibtn" data-n="${esc(s.n)}" data-a="${esc(s.a)}" data-x="${s.x}" data-y="${s.y}">정보·급식·일정</button>`+OFAV.btn({n:s.n,a:s.a,x:s.x,y:s.y})}</span></div>`;
 }
 function block(title,zone,list,k,note){
  if(!zone)return `<div class="zb"><h4>${title}</h4><p class="nn">이 위치는 ${title} 학구 자료에 없습니다.</p></div>`;
@@ -848,7 +849,7 @@ function renderRes(){
   const g=P.gk;let body;
   const all=(g&&!g.load?g.list:[]).filter(t=>t.k===k&&!t.sp).sort((a,b)=>a.d-b.d);
   const n=P.more['g'+k]||5;
-  const row=t=>`<div class="sr"><span><b>${esc(t.s.n)}</b>${t.s.t?`<span class="bd${/^(공립|국공립)/.test(t.s.t)?'':' fd'}">${esc(t.s.t)}</span>`:''}${t.k==='kin'&&window.jwg&&window.jwg(t.s.n)?'<span class="bd sh">전임원감</span>':''}${t.s.kx?kxH(t.s.kx):dxH(t.s.dx)}</span><span class="ds">${fmt(t.d)}</span><span class="sub">${esc(t.s.a)}${t.s.tel?' · ☎ '+telA(t.s.tel):''} ${rBtn({x:t.x,y:t.y,n:t.s.n,a:t.s.a})}${t.k==='kin'&&window.khp&&window.khp(t.s.n,t.s.a)?`<a class="xbtn" href="${esc(window.khp(t.s.n,t.s.a))}" target="_blank" rel="noopener">홈페이지</a>`:''}${t.url?`<a class="xbtn" href="${esc(t.url)}" target="_blank" rel="noopener">카카오맵</a>`:''}<button type="button" class="ibtn" data-n="${esc(t.s.n)}" data-a="${esc(t.s.a)}" data-x="${t.x}" data-y="${t.y}" data-g="${k}" data-tel="${esc(t.s.tel||'')}">정보·급식·일정</button>${OFAV.btn({n:t.s.n,a:t.s.a,x:t.x,y:t.y,g:k,tel:t.s.tel||''})}</span></div>`;
+  const row=t=>`<div class="sr"><span><b>${esc(t.s.n)}</b>${t.s.t?`<span class="bd${/^(공립|국공립)/.test(t.s.t)?'':' fd'}">${esc(t.s.t)}</span>`:''}${t.k==='kin'&&window.jwg&&window.jwg(t.s.n)?'<span class="bd sh">전임원감</span>':''}${t.s.kx?kxH(t.s.kx):dxH(t.s.dx)}</span><span class="ds">${fmt(t.d)}</span><span class="sub">${esc(t.s.a)}${t.s.tel?' · ☎ '+telA(t.s.tel):(/^(ele|mid|high)$/.test(t.k)?`<span class="gtel" data-n="${esc(t.s.n)}"></span>`:'')} ${rBtn({x:t.x,y:t.y,n:t.s.n,a:t.s.a})}${/^(ele|mid|high)$/.test(t.k)?`<a class="xbtn ghp" data-n="${esc(t.s.n)}" target="_blank" rel="noopener" hidden>홈페이지</a>`:''}${t.k==='kin'&&window.khp&&window.khp(t.s.n,t.s.a)?`<a class="xbtn" href="${esc(window.khp(t.s.n,t.s.a))}" target="_blank" rel="noopener">홈페이지</a>`:''}${t.url?`<a class="xbtn" href="${esc(t.url)}" target="_blank" rel="noopener">카카오맵</a>`:''}<button type="button" class="ibtn" data-n="${esc(t.s.n)}" data-a="${esc(t.s.a)}" data-x="${t.x}" data-y="${t.y}" data-g="${k}" data-tel="${esc(t.s.tel||'')}">정보·급식·일정</button>${OFAV.btn({n:t.s.n,a:t.s.a,x:t.x,y:t.y,g:k,tel:t.s.tel||''})}</span></div>`;
   if(!g||g.load)body=`<p class="nn">${k==='daycare'?'일반 어린이집을 찾는 중…':'불러오는 중…'}</p>`;
   else if(k==='daycare'&&g.err)body='<p class="nn">지금은 일반 어린이집을 불러오지 못했어요.</p>';
   else if(!all.length)body='<p class="nn">정한 반경 안에는 없습니다.</p>';
@@ -889,7 +890,7 @@ function renderRes(){
  };
  if(!P.q){const near=[...P.near.filter(t=>on.has(t.k)),...(GEN?[...P.gen,...(P.gk?.list||[]).filter(t=>!(t.sp&&on.has(t.k)&&P.near.some(n=>nkey(n.o.nm)===nkey(t.s.n))))].filter(t=>GSET.has(t.k)):[])].sort((a,b)=>a.d-b.d);
  h+=`<div><h3>반경 ${fmt(R)} 안 기관 <small>${near.length}곳 · 고른 종류만</small></h3></div>`;
- h+=near.length?`<ul class="il" id="nil">${near.slice(0,shown).map(t=>{if(t.g)return `<li data-id="g-${t.id}"><span class="t" style="color:${CAT[t.k][1]}">${t.sp?{kin:'유치원(특수학급)',daycare:'어린이집(장애통합·전담)'}[t.k]:{ele:'초등(특수학급 없음)',mid:'중등(특수학급 없음)',high:'고등(특수학급 없음)',kin:'유치원(특수학급 없음)',daycare:'일반 어린이집'}[t.k]}</span><span class="ds">${fmt(t.d)}</span><h5>${esc(t.s.n)}${BDG(t)}</h5><span></span><p>${esc(t.s.a)}${t.s.tel?' · ☎ '+telA(t.s.tel):''} ${rBtn({x:t.x,y:t.y,n:t.s.n,a:t.s.a})}${t.k==='kin'&&window.khp&&window.khp(t.s.n,t.s.a)?`<a class="xbtn" href="${esc(window.khp(t.s.n,t.s.a))}" target="_blank" rel="noopener">홈페이지</a>`:''}${t.url?`<a class="xbtn" href="${esc(t.url)}" target="_blank" rel="noopener">카카오맵</a>`:''}<button type="button" class="ibtn" data-n="${esc(t.s.n)}" data-a="${esc(t.s.a)}" data-x="${t.x}" data-y="${t.y}"${t.g===2?` data-g="${t.k}" data-tel="${esc(t.s.tel||'')}"`:''}>정보·급식·일정</button>${OFAV.btn(t.g===2?{n:t.s.n,a:t.s.a,x:t.x,y:t.y,g:t.k,tel:t.s.tel||''}:{n:t.s.n,a:t.s.a,x:t.x,y:t.y})}</p></li>`;const tel=t.o.v.find(v=>/^0\d{1,3}-?\d/.test(v));return `<li data-id="${t.k}-${t.i}"><span class="t" style="color:${CAT[t.k][1]}">${CAT[t.k][0]}</span><span class="ds">${fmt(t.d)}</span><h5>${esc(t.o.nm)}${BDG(t)}</h5><span></span><p>${esc(t.o.a)}${tel?' · ☎ '+telA(tel):''} ${rBtn({k:t.k,i:t.i})}${iBtns(t.k,t.i,t.o)}</p></li>`}).join('')}</ul>${near.length>shown?`<button class="nmore" id="nmore" type="button">${near.length-shown}곳 더 보기</button>`:''}`:'<p class="nmsg">이 거리 안에는 고른 종류의 기관이 없습니다. 반경을 넓히거나 위에서 종류를 더 골라 보세요.</p>';
+ h+=near.length?`<ul class="il" id="nil">${near.slice(0,shown).map(t=>{if(t.g)return `<li data-id="g-${t.id}"><span class="t" style="color:${CAT[t.k][1]}">${t.sp?{kin:'유치원(특수학급)',daycare:'어린이집(장애통합·전담)'}[t.k]:{ele:'초등(특수학급 없음)',mid:'중등(특수학급 없음)',high:'고등(특수학급 없음)',kin:'유치원(특수학급 없음)',daycare:'일반 어린이집'}[t.k]}</span><span class="ds">${fmt(t.d)}</span><h5>${esc(t.s.n)}${BDG(t)}</h5><span></span><p>${esc(t.s.a)}${t.s.tel?' · ☎ '+telA(t.s.tel):(/^(ele|mid|high)$/.test(t.k)?`<span class="gtel" data-n="${esc(t.s.n)}"></span>`:'')} ${rBtn({x:t.x,y:t.y,n:t.s.n,a:t.s.a})}${/^(ele|mid|high)$/.test(t.k)?`<a class="xbtn ghp" data-n="${esc(t.s.n)}" target="_blank" rel="noopener" hidden>홈페이지</a>`:''}${t.k==='kin'&&window.khp&&window.khp(t.s.n,t.s.a)?`<a class="xbtn" href="${esc(window.khp(t.s.n,t.s.a))}" target="_blank" rel="noopener">홈페이지</a>`:''}${t.url?`<a class="xbtn" href="${esc(t.url)}" target="_blank" rel="noopener">카카오맵</a>`:''}<button type="button" class="ibtn" data-n="${esc(t.s.n)}" data-a="${esc(t.s.a)}" data-x="${t.x}" data-y="${t.y}"${t.g===2?` data-g="${t.k}" data-tel="${esc(t.s.tel||'')}"`:''}>정보·급식·일정</button>${OFAV.btn(t.g===2?{n:t.s.n,a:t.s.a,x:t.x,y:t.y,g:t.k,tel:t.s.tel||''}:{n:t.s.n,a:t.s.a,x:t.x,y:t.y})}</p></li>`;const tel=t.o.v.find(v=>/^0\d{1,3}-?\d/.test(v));return `<li data-id="${t.k}-${t.i}"><span class="t" style="color:${CAT[t.k][1]}">${CAT[t.k][0]}</span><span class="ds">${fmt(t.d)}</span><h5>${esc(t.o.nm)}${BDG(t)}</h5><span></span><p>${esc(t.o.a)}${tel?' · ☎ '+telA(tel):''} ${rBtn({k:t.k,i:t.i})}${iBtns(t.k,t.i,t.o)}</p></li>`}).join('')}</ul>${near.length>shown?`<button class="nmore" id="nmore" type="button">${near.length-shown}곳 더 보기</button>`:''}`:'<p class="nmsg">이 거리 안에는 고른 종류의 기관이 없습니다. 반경을 넓히거나 위에서 종류를 더 골라 보세요.</p>';
  }
  const ms=Object.entries(missing).filter(([k])=>k!=='core').reduce((a,[,n])=>a+n,0);
 
@@ -1100,6 +1101,14 @@ async function neis(name){
   .catch(()=>undefined);
  NC.set(name,p);const v=await p;if(v===undefined)NC.delete(name);return v;
 }
+
+async function neisX(n){try{const c=JSON.parse(localStorage.getItem('oniong.nx.'+n)||'null');if(c&&Date.now()-c.t<2592e6)return c.r}catch(e){}
+ const r=await neis(n);if(r===undefined)return null;const v=r&&r.SCHUL_NM===n?{tel:r.ORG_TELNO||'',hp:r.HMPG_ADRES||''}:null;
+ try{localStorage.setItem('oniong.nx.'+n,JSON.stringify({t:Date.now(),r:v}))}catch(e){}return v}
+function fillG(){document.querySelectorAll('.gtel:not([data-f])').forEach(async e=>{e.dataset.f=1;const n=e.dataset.n,r=await neisX(n);if(!r)return;
+ if(r.tel)document.querySelectorAll('.gtel').forEach(x=>{if(x.dataset.n===n){x.dataset.f=1;x.innerHTML=' · ☎ '+telA(r.tel)}});
+ const u=httpU(r.hp);if(u)document.querySelectorAll('.ghp').forEach(a=>{if(a.dataset.n===n){a.href=u;a.hidden=false}})})}
+{let tm;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(fillG,150)}).observe(res,{childList:true,subtree:true})}
 let ID=null;
 const ext=(href,label,cls='rgo')=>`<a class="${cls}" href="${esc(href)}" target="_blank" rel="noopener">${label}</a>`;
 function infoRender(){
