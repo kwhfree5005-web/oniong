@@ -36,15 +36,6 @@ button,input{font:inherit;color:inherit}
 </style>
 </head>
 <body>
-<!-- ===== 교육청 상단 바 (단독 페이지일 때만 보임) ===== -->
-<div class="pen-gnb"><div class="in">
- <a class="pen-logo" href="https://www.pen.go.kr/" title="부산광역시교육청 누리집으로 이동">
-  <!-- 공식 로고 파일이 있으면 아래 줄의 주석을 풀고 파일 이름을 맞춰 주세요. 그러면 글자 로고 대신 그림 로고가 나옵니다. -->
-  <!-- <img src="pen-logo.png" alt="부산광역시교육청"> -->
-  <span><b>부산광역시교육청</b><small>BUSAN METROPOLITAN CITY OFFICE OF EDUCATION</small></span>
- </a>
- <div class="lk"><a class="sub" href="https://www.pen.go.kr/main/na/ntt/selectNttList.do?mi=30920&amp;bbsId=2472">부산특수교육 공지사항</a><a href="https://www.pen.go.kr/">교육청 누리집</a></div>
-</div></div>
 <style>
 body.app header{padding-left:104px;app-region:drag}body.app header button{app-region:no-drag}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
@@ -69,10 +60,6 @@ header p{margin:6px 0 0;color:var(--mute);font-size:15px}
  <div><h1 id="hTitle">한 눈에 보는 <em>부산 특수교육</em></h1></div>
  <div class="hr"><button id="inst" hidden>앱으로 설치</button><div class="pen-ico"><button type="button" id="penPrint" aria-label="인쇄" title="인쇄"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3z"/></svg></button><button type="button" class="sh" id="penShare" aria-label="주소 복사·공유" title="주소 복사·공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg></button></div><div class="kpi"><div><b id="kTot"></b><span id="kTotL">기관</span></div></div></div>
 </header>
-<div class="pen-loc" aria-label="현재 위치"><ol>
- <li><a href="https://www.pen.go.kr/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>HOME</a></li>
- <li>시민·학부모</li><li>부산특수교육</li><li>기본정보</li><li>특수교육현황</li><li>한눈에 보는 부산 특수교육</li>
-</ol></div>
 <nav aria-label="기관 종류"><div class="in" id="tabs"></div></nav>
 <style>
 main{margin-top:12px!important;max-width:1320px;margin:0 auto;padding:8px 20px 28px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -385,10 +372,7 @@ aside{background:var(--card);border:1px solid var(--line);border-radius:22px;pad
   </ul>
  </details>
 </section>
-<!-- ===== 바닥글 (단독 페이지일 때만 보임) ===== -->
 <footer class="pen-foot"><div class="in">
- <b>부산광역시교육청</b><br>
- (47249) 부산광역시 부산진구 화지로 12 · 대표전화 <a href="tel:0518600114">051-860-0114</a><br>
  「한눈에 보는 부산 특수교육」은 공개 자료를 모아 만든 안내 지도입니다. 정확한 내용은 각 기관에 확인해 주세요.
 </div></footer>
 <!-- 기능 개선 요청(구글폼) 버튼: 주소는 config.js의 FEEDBACK_URL -->
@@ -1553,7 +1537,7 @@ window.__fdBtn=function(fd){
 };
 </script>
 <style id="pen-theme">
-/* ===== 부산광역시교육청 누리집 서식 맞춤 (pen-theme) ===== */
+/* ===== 공공기관 누리집 서식 맞춤 (pen-theme) ===== */
 :root,:root[data-theme]{color-scheme:light!important;
  --bg:#fff;--sea:#f3f7fb;--ink:#111;--mute:#666;--card:#fff;--line:#dedede;--land:#fff;--wall:#c3ced9;
  --acc:#f16926;--acc2:#165c97;--navy:#0a3659;--soft:#f6f6f6;--pen-blue:#154f9e}
