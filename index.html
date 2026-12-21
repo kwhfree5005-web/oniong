@@ -6,7 +6,7 @@
 <title>올인원 부특</title>
 <meta name="application-name" content="올인원 부특">
 <meta name="claude:search" content="부산 구·군 지도 위에 특수교육 관련 기관을 종류별로 보여 주는 입체 지도입니다. 왼쪽 위 메뉴에서 기관 종류를 고르면 구·군이 기관 수만큼 솟아오르고, 구를 누르면 기관 목록과 주소, 전화번호가 나옵니다. 기관명이나 주소로 검색할 수도 있습니다. 아래쪽에서 주소나 지도 위치를 고르면 초·중·고 학구와 정한 반경 안의 유치원 특수학급·장애아 어린이집 등 기관을 찾아 줍니다.">
-<meta name="theme-color" content="#0b6e8a">
+<meta name="theme-color" content="#0a3659">
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" type="image/png" href="favicon.png?v=2">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
@@ -15,8 +15,9 @@
 <meta name="apple-mobile-web-app-title" content="올인원 부특">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="config.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<script>try{if(window.self!==window.top||/[?&]embed=1/.test(location.search))document.documentElement.classList.add('pen-embed')}catch(e){document.documentElement.classList.add('pen-embed')}</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/gh/moonspam/NanumSquare@2.0/nanumsquare.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eaf4f6,#0a1b24);--sea:light-dark(#cfe5ec,#0e2a37);--ink:light-dark(#10232c,#e6f1f4);--mute:light-dark(#4d636c,#9db4bc);--card:light-dark(#fff,#11262f);--line:light-dark(#d5e3e7,#20404d);--land:light-dark(#fbfaf6,#1d3a45);--wall:light-dark(#9fb6be,#061219);--acc:#ff5b45;--acc2:light-dark(#0b6e8a,#59c3dc)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -35,6 +36,15 @@ button,input{font:inherit;color:inherit}
 </style>
 </head>
 <body>
+<!-- ===== 교육청 상단 바 (단독 페이지일 때만 보임) ===== -->
+<div class="pen-gnb"><div class="in">
+ <a class="pen-logo" href="https://www.pen.go.kr/" title="부산광역시교육청 누리집으로 이동">
+  <!-- 공식 로고 파일이 있으면 아래 줄의 주석을 풀고 파일 이름을 맞춰 주세요. 그러면 글자 로고 대신 그림 로고가 나옵니다. -->
+  <!-- <img src="pen-logo.png" alt="부산광역시교육청"> -->
+  <span><b>부산광역시교육청</b><small>BUSAN METROPOLITAN CITY OFFICE OF EDUCATION</small></span>
+ </a>
+ <div class="lk"><a class="sub" href="https://www.pen.go.kr/main/na/ntt/selectNttList.do?mi=30920&amp;bbsId=2472">부산특수교육 공지사항</a><a href="https://www.pen.go.kr/">교육청 누리집</a></div>
+</div></div>
 <style>
 body.app header{padding-left:104px;app-region:drag}body.app header button{app-region:no-drag}
 nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
@@ -57,8 +67,12 @@ header p{margin:6px 0 0;color:var(--mute);font-size:15px}
 <style>header .kpi{display:none!important}</style>
 <header>
  <div><h1 id="hTitle">한 눈에 보는 <em>부산 특수교육</em></h1></div>
- <div class="hr"><button id="inst" hidden>앱으로 설치</button><div class="kpi"><div><b id="kTot"></b><span id="kTotL">기관</span></div></div></div>
+ <div class="hr"><button id="inst" hidden>앱으로 설치</button><div class="pen-ico"><button type="button" id="penPrint" aria-label="인쇄" title="인쇄"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 3h10v4H7zM5 8h14a2 2 0 0 1 2 2v6h-4v4H7v-4H3v-6a2 2 0 0 1 2-2zm4 7v3h6v-3z"/></svg></button><button type="button" class="sh" id="penShare" aria-label="주소 복사·공유" title="주소 복사·공유"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5H5V6h5"/></svg></button></div><div class="kpi"><div><b id="kTot"></b><span id="kTotL">기관</span></div></div></div>
 </header>
+<div class="pen-loc" aria-label="현재 위치"><ol>
+ <li><a href="https://www.pen.go.kr/"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>HOME</a></li>
+ <li>시민·학부모</li><li>부산특수교육</li><li>기본정보</li><li>특수교육현황</li><li>한눈에 보는 부산 특수교육</li>
+</ol></div>
 <nav aria-label="기관 종류"><div class="in" id="tabs"></div></nav>
 <style>
 main{margin-top:12px!important;max-width:1320px;margin:0 auto;padding:8px 20px 28px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -120,7 +134,7 @@ main{margin-top:12px!important;max-width:1320px;margin:0 auto;padding:8px 20px 2
  <svg id="map" role="img" aria-label="부산 입체 지도"></svg>
  <div class="tip" id="tip"></div>
  <button id="zoomOut" hidden>← 전체 지도</button>
- <div id="lmLegend" hidden><span><svg width="12" height="15" viewBox="-7 -18 14 19" style="vertical-align:-3px;margin-right:5px"><path d="M0,0C-1.6,-4.2 -6,-6.6 -6,-11.2A6,6 0 1 1 6,-11.2C6,-6.6 1.6,-4.2 0,0Z" fill="#ff5b45" stroke="#fff" stroke-width="1.3"/><circle cx="0" cy="-11.2" r="2.5" fill="#fff"/></svg><b style="color:var(--ink)">특수교육 기관</b></span><span><i style="background:#10232c;border-radius:2px"></i>구·군청</span><span><i style="border:2.5px solid #f06a00;border-radius:50%;background:#fff;box-sizing:border-box"></i>지하철역</span><span><i style="background:#7a4fd6;transform:rotate(45deg) scale(.8)"></i>주요 장소</span></div>
+ <div id="lmLegend" hidden><span><svg width="12" height="15" viewBox="-7 -18 14 19" style="vertical-align:-3px;margin-right:5px"><path d="M0,0C-1.6,-4.2 -6,-6.6 -6,-11.2A6,6 0 1 1 6,-11.2C6,-6.6 1.6,-4.2 0,0Z" fill="#f16926" stroke="#fff" stroke-width="1.3"/><circle cx="0" cy="-11.2" r="2.5" fill="#fff"/></svg><b style="color:var(--ink)">특수교육 기관</b></span><span><i style="background:#10232c;border-radius:2px"></i>구·군청</span><span><i style="border:2.5px solid #f06a00;border-radius:50%;background:#fff;box-sizing:border-box"></i>지하철역</span><span><i style="background:#7a4fd6;transform:rotate(45deg) scale(.8)"></i>주요 장소</span></div>
  </section>
 <style>
 #sg{margin:0;padding:0}
@@ -371,6 +385,12 @@ aside{background:var(--card);border:1px solid var(--line);border-radius:22px;pad
   </ul>
  </details>
 </section>
+<!-- ===== 바닥글 (단독 페이지일 때만 보임) ===== -->
+<footer class="pen-foot"><div class="in">
+ <b>부산광역시교육청</b><br>
+ (47249) 부산광역시 부산진구 화지로 12 · 대표전화 <a href="tel:0518600114">051-860-0114</a><br>
+ 「한눈에 보는 부산 특수교육」은 공개 자료를 모아 만든 안내 지도입니다. 정확한 내용은 각 기관에 확인해 주세요.
+</div></footer>
 <!-- 기능 개선 요청(구글폼) 버튼: 주소는 config.js의 FEEDBACK_URL -->
 <style>
 .fb{position:fixed;left:12px;bottom:12px;z-index:9000;display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600;font-size:14px;border-radius:999px;padding:10px 16px;min-height:44px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
@@ -584,7 +604,7 @@ const iBtns=(k,i,o)=>{let s=iBtns0(k,i,o).replace(/>공식 정보</g,'>정보·�
 const rBtn=d=>`<button type="button" class="rbtn" ${Object.entries(d).map(([k,v])=>`data-${k}="${esc(v??'')}"`).join(' ')}>길찾기</button>`;
 const $=id=>document.getElementById(id);
 const svg=$('map'),tip=$('tip'),list=$('list'),bars=$('bars'),q=$('q'),tabs=$('tabs');
-let PICK=new Set(),SBG={};const PCOL={core:'#ff5b45',kin:'#e08a00',ele:'#0b6e8a',mid:'#2f7fd1',high:'#6b4fc9',daycare:'#2a9d63',therapy:'#c2417b',career:'#8a6a2e'};
+let PICK=new Set(),SBG={};const PCOL={core:'#f16926',kin:'#e08a00',ele:'#165c97',mid:'#389fd7',high:'#6b4fc9',daycare:'#2a9d63',therapy:'#c2417b',career:'#8a6a2e'};
 let VB0,vb,zoomG=null,anim=0,W,H,G,S,cur,byGu,byN,gEls=[],pinned=null,hover=null;
 const fine=matchMedia('(hover:hover)').matches;
 
@@ -764,7 +784,7 @@ const CHP={"절영종합사회복지관": "http://www.jelyoung.or.kr/", "서구�
 const iBtns=(k,i,o)=>{let s=iBtns0(k,i,o).replace(/>공식 정보</g,'>정보·급식·일정<');if(!s.includes('class="ibtn"')&&!(k==='core'&&o.v[0]!=='특수학교')&&k!=='therapy'&&k!=='career')s+=`<button type="button" class="ibtn" data-k="${esc(k)}" data-i="${i}">정보·급식·일정</button>`;return s+OFAV.btn({k,i,n:o.nm})};
 const rBtn=d=>`<button type="button" class="rbtn" ${Object.entries(d).map(([k,v])=>`data-${k}="${esc(v??'')}"`).join(' ')}>길찾기</button>`;
 const D=JSON.parse($('data').textContent),SEC=Object.fromEntries(D.S.map(s=>[s.k,s]));
-const CAT={core:['특수학교·센터','#ff5b45'],kin:['유치원','#e08a00'],ele:['초등','#0b6e8a'],mid:['중등','#2f7fd1'],high:['고등','#6b4fc9'],daycare:['장애어린이집','#2a9d63'],therapy:['치료지원','#c2417b'],career:['진로직업','#8a6a2e']};
+const CAT={core:['특수학교·센터','#f16926'],kin:['유치원','#e08a00'],ele:['초등','#165c97'],mid:['중등','#389fd7'],high:['고등','#6b4fc9'],daycare:['장애어린이집','#2a9d63'],therapy:['치료지원','#c2417b'],career:['진로직업','#8a6a2e']};
 const RADS=[1000,2000,3000,5000,10000];
 const svg=$('nmap'),res=$('nres'),hint=$('nmh');
 const GKEYS=['daycare','kin','ele','mid','high'],GLAB={daycare:'일반 어린이집',kin:'유치원(특수학급 없음)',ele:'초등학교(특수학급 없음)',mid:'중학교(특수학급 없음)',high:'고등학교(특수학급 없음)'};
@@ -1369,7 +1389,7 @@ rt.addEventListener('click',ev=>{const a=ev.target.closest('[data-act="route"]')
   const ds=L.map(f=>({f,d:mkD(f.k?{k:f.k,i:f.i,n:f.n}:{n:f.n,a:f.a,x:f.x,y:f.y,g:f.g,tel:f.tel})}));
   fb.innerHTML=ds.map(({f,d})=>{
    if(!d)return `<div class="fv"><div class="ft"><b>${esc(f.n)}</b></div><div class="fl">기관 목록이 바뀌어 찾을 수 없어요.</div><div class="fa">${OFAV.btn(f)}</div></div>`;
-   const c=d.k?CAT[d.k]:d.gen?[d.gen==='kin'?'유치원':'어린이집',CAT[d.gen][1]]:['학교','#0b6e8a'],info=d.k==='career'||d.k==='therapy'||d.k==='core'&&!/학교$/.test(d.n)?'':d.k!=null?`<button type="button" class="ibtn" data-k="${esc(d.k)}" data-i="${d.i}">정보·급식·일정</button>`:`<button type="button" class="ibtn" data-n="${esc(d.n)}" data-a="${esc(d.a)}" data-x="${d.x??''}" data-y="${d.y??''}"${d.gen?` data-g="${d.gen}" data-tel="${esc(d.tel)}"`:''}>정보·급식·일정</button>`;
+   const c=d.k?CAT[d.k]:d.gen?[d.gen==='kin'?'유치원':'어린이집',CAT[d.gen][1]]:['학교','#165c97'],info=d.k==='career'||d.k==='therapy'||d.k==='core'&&!/학교$/.test(d.n)?'':d.k!=null?`<button type="button" class="ibtn" data-k="${esc(d.k)}" data-i="${d.i}">정보·급식·일정</button>`:`<button type="button" class="ibtn" data-n="${esc(d.n)}" data-a="${esc(d.a)}" data-x="${d.x??''}" data-y="${d.y??''}"${d.gen?` data-g="${d.gen}" data-tel="${esc(d.tel)}"`:''}>정보·급식·일정</button>`;
    const rt=d.k!=null?rBtn({k:d.k,i:d.i}):rBtn({x:d.x??'',y:d.y??'',n:d.n,a:d.a});
    return `<div class="fv"><div class="ft"><b>${esc(d.n)}</b><span class="fk" style="color:${c[1]}">${esc(c[0])}</span></div>${d.tel?`<div class="fl">☎ ${telA(d.tel)}</div>`:''}${line(d)}<div class="fa">${info}${rt}${OFAV.btn(f)}</div></div>`;
   }).join('');
@@ -1512,7 +1532,7 @@ window.I18N=(()=>{
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 <!-- 오늘 방문자 수 (오른쪽 아래) -->
 <img
-  src="https://hits.sh/kwhfree5005-web.github.io/oniong.svg?view=today-total&style=flat-square&label=%EC%98%A4%EB%8A%98%20%EB%B0%A9%EB%AC%B8&color=0b6e8a&labelColor=0f2430"
+  src="https://hits.sh/kwhfree5005-web.github.io/oniong.svg?view=today-total&style=flat-square&label=%EC%98%A4%EB%8A%98%20%EB%B0%A9%EB%AC%B8&color=0a3659&labelColor=f16926"
   alt="오늘 방문자 수"
   style="position:fixed; right:10px; bottom:10px; height:16px; opacity:.75; z-index:9999; pointer-events:none;">
 
@@ -1531,6 +1551,170 @@ window.__fdBtn=function(fd){
  const cls=/^국립/.test(fd)?'fd-nat':(/^사립/.test(fd)?'fd-priv':'fd-pub');
  return `<button type="button" class="bd ${cls}" disabled>${fd}</button>`;
 };
+</script>
+<style id="pen-theme">
+/* ===== 부산광역시교육청 누리집 서식 맞춤 (pen-theme) ===== */
+:root,:root[data-theme]{color-scheme:light!important;
+ --bg:#fff;--sea:#f3f7fb;--ink:#111;--mute:#666;--card:#fff;--line:#dedede;--land:#fff;--wall:#c3ced9;
+ --acc:#f16926;--acc2:#165c97;--navy:#0a3659;--soft:#f6f6f6;--pen-blue:#154f9e}
+body{background:#fff;font-family:"NanumSquare","Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;letter-spacing:-.01em;color:#333}
+h1,h2,header h1,#near>h2,.ph h2{font-family:"NanumSquare","Malgun Gothic",sans-serif!important;font-weight:800!important;letter-spacing:-.03em}
+.kpi b,.ph b,.rv,.lab tspan.c,#map .lab tspan.c{font-family:"NanumSquare","Malgun Gothic",sans-serif!important;font-weight:800!important}
+.lab,.lmi text,#nmap .gl,#nmap .sl,.rvs{font-family:"NanumSquare","Malgun Gothic",sans-serif!important}
+:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+
+/* 상단 바 (교육청 서버에 단독으로 열 때만 보임) */
+.pen-gnb{border-bottom:1px solid #ddd;background:#fff}
+.pen-gnb .in{max-width:1280px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.pen-logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--pen-blue)}
+.pen-logo img{height:44px;width:auto;display:block}
+.pen-logo b{font-size:22px;font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.pen-logo small{display:block;font-size:9.5px;font-weight:700;letter-spacing:0;color:var(--pen-blue)}
+.pen-gnb nav,.pen-gnb .lk{position:static;background:none;border:0;backdrop-filter:none}
+.pen-gnb .lk{display:flex;gap:8px;flex-wrap:wrap}
+.pen-gnb .lk a{display:inline-flex;align-items:center;gap:6px;border:1px solid #ddd;border-radius:20px;padding:7px 15px;font-size:14px;color:#333;text-decoration:none}
+.pen-gnb .lk a:hover{border-color:var(--navy);color:var(--navy)}
+@media(max-width:600px){.pen-gnb .lk a.sub{display:none}.pen-logo b{font-size:19px}}
+.pen-embed .pen-gnb,.pen-embed .pen-foot{display:none}
+
+/* 제목 줄 = 교육청 하위 페이지 제목 */
+header{max-width:1280px;padding:34px 20px 0;align-items:center}
+header h1{font-size:clamp(26px,3.2vw,34px)!important;color:#111;letter-spacing:-.04em;line-height:1.25;white-space:normal!important}
+header h1 em{color:inherit!important}
+.hr{flex-direction:row!important;align-items:center!important;gap:8px}
+.pen-ico{display:flex;gap:7px}
+.pen-ico button{width:36px;height:36px;border-radius:50%;border:0;background:#666;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.pen-ico button.sh{background:#01b43f}
+.pen-ico button:hover{filter:brightness(1.12)}
+.pen-ico svg{width:18px;height:18px}
+.langw{border-radius:18px!important;border-color:#ddd!important;min-height:36px!important}
+.langw select{min-height:36px!important;padding:6px 30px 6px 34px!important;font-size:13.5px!important;font-weight:700!important}
+#inst{background:var(--navy)!important;border-radius:18px!important;min-height:36px!important}
+
+/* 현재 위치(브레드크럼) */
+.pen-loc{max-width:1280px;margin:0 auto;padding:16px 20px 6px}
+.pen-loc ol{list-style:none;margin:0;padding:13px 22px;background:var(--soft);border-radius:28px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;font-size:15px;color:#222}
+.pen-loc li{display:flex;align-items:center}
+.pen-loc li+li::before{content:"";width:6px;height:6px;border-top:1.5px solid #555;border-right:1.5px solid #555;transform:rotate(45deg);margin:0 16px 0 12px}
+.pen-loc a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.pen-loc a:hover{text-decoration:underline}
+.pen-loc li:last-child{font-weight:700;color:var(--navy)}
+.pen-loc svg{width:15px;height:15px}
+@media(max-width:600px){.pen-loc ol{font-size:13px;padding:10px 16px;border-radius:20px}.pen-loc li+li::before{margin:0 9px 0 6px}}
+
+/* 기관 종류 탭 = 교육청 큰 탭 (남색 선택) */
+nav[aria-label="기관 종류"]{position:sticky;background:rgba(255,255,255,.96);backdrop-filter:none;border-bottom:0;padding-top:14px}
+nav .in{max-width:1280px;gap:6px;padding:6px 20px 12px;flex-wrap:nowrap;overflow-x:auto}
+nav button{flex:1 0 auto;justify-content:center;border:1px solid #dedede;background:#fff;border-radius:6px;padding:9px 9px;min-height:50px;font-size:14.5px;font-weight:700;color:#333}
+nav button em{font-size:14px;color:#888;font-weight:800}
+nav button:hover{border-color:var(--navy);color:var(--navy)}
+nav button[aria-current=true]{background:var(--navy);color:#fff;border-color:var(--navy);box-shadow:0 3px 8px rgba(10,54,89,.22)}
+nav button[aria-current=true] em{color:#ffc48f}
+@media(max-width:700px){nav .in{flex-wrap:nowrap;overflow-x:auto}nav button{min-height:44px;font-size:14.5px;padding:8px 13px}}
+
+/* 본문 상자 */
+main{max-width:1280px;margin-top:6px!important}
+.stage{background:#f3f7fb;border-radius:10px;border:1px solid #dedede}
+.zoomed .gu:not(.sel) .top{fill:#f1f4f7}
+.gu .top{stroke:#a7b6c4}
+.gu:hover .top{fill:#fff4ec}
+.gu.on .top{fill:#ffe5d4;stroke:var(--acc)}
+.gu.zero .top{fill:#f0f3f6}
+.lab{stroke:#fff}
+.lab tspan.c{fill:var(--acc)}
+.legend,#lmLegend,.nmh{border:1px solid #e3e3e3;border-radius:6px;background:rgba(255,255,255,.92)}
+#zoomOut{border-radius:6px;background:var(--navy);color:#fff;border-color:var(--navy)}
+.tip{background:#222;color:#fff;border-radius:6px}
+#nmap .gp{stroke:#a7b6c4}
+
+aside{border:1px solid #dedede;border-radius:10px;padding:22px;top:90px}
+.ph h2{font-size:24px;color:#111;display:flex;align-items:center;gap:9px}
+.ph h2::before{content:"";flex:none;width:16px;height:16px;border-radius:50%;border:4px solid var(--acc);box-sizing:border-box}
+.ph b{font-size:24px;color:var(--acc)}
+.ph button{border-radius:6px;border-color:#ccc;font-weight:700}
+.search,.nf input{border:1px solid #ccc;border-radius:24px;background:#fff;padding-left:18px}
+.search:focus,.nf input:focus{border-color:var(--navy);outline:none;box-shadow:0 0 0 2px rgba(10,54,89,.12)}
+.bar{font-weight:600;color:#333}
+.bar i{background:#389fd7;border-radius:3px;height:12px}
+.bar:hover i{background:var(--acc)}
+.bar:hover,.bar:focus-visible{background:#f6f6f6}
+.org,.il li,.zb,.td,.fv,.rr,.flt{border-radius:8px;border-color:#e3e3e3}
+.org:hover,.org.hi{background:#fff8f3}
+.org h3,.il li h5{font-weight:800;color:#111}
+.chips span{background:#eef5fb;color:#165c97;font-weight:700}
+.chips span.n{background:#fff0e6;color:#d4561a}
+.gu-tag{color:var(--acc)}
+.lgh{color:#111}
+
+/* 특수교육대상학생 진학·진단 안내 */
+#sg .sgh b{font-weight:800;color:#111}
+#sg .sgb{border-radius:6px;border-color:#dedede;font-weight:700;min-height:42px;padding:8px 16px}
+#sg .sgb:hover{border-color:var(--navy);color:var(--navy)}
+#sg .sgb[aria-expanded=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+#sg .sgp{border-radius:10px;border-color:#dedede;padding:18px 20px}
+#sg .sgp h4{font-weight:800;color:#111;padding-left:12px;position:relative}
+#sg .sgp h4::before{content:"";position:absolute;left:0;top:.35em;width:5px;height:5px;background:var(--acc);border-radius:50%}
+#sg .sgp table{border-top:2px solid var(--navy)}
+#sg .sgp th{background:#f7f9fb;padding:9px 12px}
+#sg .sgp td{padding:9px 12px}
+#sg .sgp th,#sg .sgp td{border-top:0;border-bottom:1px solid #e3e3e3}
+#sg .sgp a,a.tl,.rtf{color:var(--acc2)}
+
+/* 우리 동네 찾기 */
+#near{max-width:1280px;margin-top:30px;border-top:1px solid #ddd;padding-top:26px}
+#near>h2{font-size:clamp(24px,2.8vw,30px)!important;color:#111;display:flex;align-items:center;gap:10px}
+#near>h2::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:5px solid var(--acc);box-sizing:border-box}
+#near>h2 em{color:var(--navy)}
+#near>p{color:#555}
+.nf button,.rad button,.cats button{border-radius:6px;border-color:#dedede;font-weight:700}
+.nf button.go{background:var(--navy);border-color:var(--navy);color:#fff;border-radius:24px;padding:8px 20px}
+.rad button[aria-pressed=true],.cats button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.nm{background:#f3f7fb;border-radius:10px;border-color:#dedede;top:90px}
+.nlg{background:#fff}
+.nr{border-radius:10px;border-color:#dedede}
+.nr h3{font-weight:800}
+.nr h4{font-weight:800}
+.ctr{background:#f5f9fd;border-color:#cfe0ef}
+.fck label{border-radius:6px}
+.fck label:has(input:checked){border-color:var(--navy);background:#eef3f8}
+.fck input{accent-color:var(--navy)}
+.sug{border-radius:8px}
+.bd.sh{background:#eef5fb;color:#165c97}
+.bd.fd-pub{background:#eef5fb;color:#165c97}
+
+/* 자료 출처, 팝업, 고정 버튼 */
+#srcd details{border-radius:10px;border-color:#dedede;background:#f6f6f6}
+#srcd summary{font-weight:800;color:#111}
+.fb{background:var(--navy);color:#fff;border-radius:24px}
+.fb:hover{background:var(--acc);color:#fff}
+.favp{border-radius:10px;border-color:#dedede}
+.rtb{border-radius:10px}
+@media(max-width:600px){.rtb{border-radius:14px 14px 0 0}}
+.rtb h3{font-weight:800}
+.rtd .rk,.tdt{background:var(--navy)}
+.rgo{background:var(--navy);border-radius:6px}
+.rgo.sub{background:#f6f6f6}
+.rbtn,.tdo{border-color:var(--acc2);color:var(--acc2);border-radius:6px}
+.rbtn:hover{background:var(--acc2);color:#fff}
+.ibtn,.xbtn{border-radius:6px}
+.ibtn:hover,.xbtn:hover{border-color:var(--navy);color:var(--navy)}
+.it th{color:#555}
+
+/* 바닥글 */
+.pen-foot{border-top:1px solid #ddd;background:#f6f6f6;margin-top:10px}
+.pen-foot .in{max-width:1280px;margin:0 auto;padding:22px 20px 90px;font-size:13.5px;color:#666;line-height:1.8}
+.pen-foot b{color:#333;font-size:15px}
+.pen-foot a{color:#333}
+@media print{.pen-gnb,.pen-ico,.langw,nav,.fb,.favp,.pen-foot{display:none!important}}
+.pen-gnb .lk a{white-space:nowrap}
+@media(max-width:600px){.pen-logo small{display:none}.pen-gnb .in{padding:12px 16px}header{padding-top:24px}}
+</style>
+<script>
+(()=>{const pr=document.getElementById('penPrint'),sh=document.getElementById('penShare');
+pr&&pr.addEventListener('click',()=>print());
+sh&&sh.addEventListener('click',async()=>{const u=location.href.split('#')[0],t=document.title;
+ try{if(navigator.share){await navigator.share({title:t,url:u});return}}catch(e){if(e&&e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(u);alert('주소를 복사했어요.\n'+u)}catch(e){prompt('아래 주소를 복사해 주세요.',u)}})})();
 </script>
 </body>
 </html>
