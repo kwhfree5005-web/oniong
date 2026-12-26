@@ -32,6 +32,11 @@ code{background:var(--card);padding:1px 6px;border-radius:6px}
 <div class="bar"><i id="pg"></i></div>
 <div id="st">준비 중…</div>
 <div class="box" id="out" hidden></div>
+<div class="box"><b>새 기관 위치 찾기</b>
+<p style="margin:4px 0 8px">한 줄에 하나씩 <code>이름|주소</code>로 적습니다. 주소를 모르면 이름만 적습니다.</p>
+<textarea id="tin" aria-label="이름과 주소" style="width:100%;min-height:120px;font:inherit"></textarea>
+<p><button id="tgo" type="button" disabled>위치 찾기</button></p>
+<pre id="tout" style="white-space:pre-wrap;font:14px/1.6 monospace;margin:0"></pre></div>
 </main>
 <script>
 {
@@ -51,9 +56,16 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
   const Z=await (await fetch('zones.json',{cache:'no-store'})).json();
   D.S.forEach(s=>s.I.forEach((o,i)=>{if(!Z.pos[s.k]?.[i])todo.push({k:s.k,t:s.t,o})}));
   $('st').textContent=`좌표가 필요한 기관 ${todo.length}곳`;
-  if(key){K=await loadKakao();$('go').disabled=false}
+  if(key){K=await loadKakao();$('go').disabled=false;$('tgo').disabled=false}
  }catch(e){$('st').textContent='오류: '+e.message}
 })();
+// 이름|주소 목록을 위도·경도로 바꿉니다. a=주소로 찾음, k=이름으로 찾음(찾은 곳의 이름과 주소를 함께 보여 줌)
+$('tgo').onclick=async()=>{
+ const g=new K.maps.services.Geocoder(),pl=new K.maps.services.Places(),L=$('tin').value.split('\n').map(x=>x.trim()).filter(Boolean),o=[];$('tgo').disabled=true;
+ for(const l of L){const [n,a='']=l.split('|');let r=a&&/\d/.test(a)?await q(g.addressSearch.bind(g),clean(a)):[],h='a';
+  if(!r.length){r=await q(pl.keywordSearch.bind(pl),n);h='k'}
+  const x=r[0];o.push(x?[n,(+x.y).toFixed(5),(+x.x).toFixed(5),h,h==='k'?x.place_name+' / '+(x.road_address_name||x.address_name)+' / '+(x.phone||''):x.address_name].join('|'):n+'|없음');$('tout').textContent=o.join('\n');await sleep(60)}
+ $('tout').textContent=o.join('\n')+'\n끝 '+o.length;$('tgo').disabled=false};
 $('go').onclick=async()=>{
  $('go').disabled=true;
  const g=new K.maps.services.Geocoder(),pl=new K.maps.services.Places(),out={},fail=[],approx=[];
